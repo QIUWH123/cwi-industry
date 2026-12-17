@@ -1,0 +1,83 @@
+// The site names are editorial labels. Sizes are X × Y × Z, not world coordinates.
+const regions = ['All sites','Forsaken Land','Smoldering Barren','Spawn'];
+const sites = [
+  {id:'last-lift',name:'Last Lift',region:1,kind:'Workshop',size:[15,11,13],blocks:551,ang:-30,tilt:23,cut:4,proposal:true,
+   intro:'Crews once hauled worn shafts through the striped bay. The machine is gone, but its hoist still hangs above the empty bed.',
+   route:'Enter between the two warning signs. Look past the chain to the west wall, where a lantern picks out the teeth of two steel gears. The aisle continues past the collapsed parts store.',
+   find:'Lift the roof with Cutaway to trace the path between the doors. The last few sections of pipe still follow the brickwork.',
+   features:['Steel cogwheels','Shafts','Steel pipes']},
+  {id:'bunker',name:'Starter Bunker',region:3,kind:'Shelter',size:[9,8,9],blocks:376,ang:-32,tilt:24,cut:3,
+   intro:'The concrete entrance marks the way back underground. A band of weathered iron wraps the walls beneath a stepped roof.',
+   route:'Look for the warm metal surround on the open face. Walk around the structure once before heading out. From behind, only the exposed rebar and roofline break up the concrete.',
+   find:'This model shows the top eight layers of the entrance. The full bunker spans 71 × 63 × 46 blocks. The rooms below are yours to discover.',
+   features:['Reinforced concrete','Steel truss','Weathered iron']},
+  {id:'railhead',name:'Cinder Railhead',region:2,kind:'Rail siding',size:[13,6,13],blocks:378,ang:-40,tilt:25,cut:3,
+   intro:'A short pair of rails climbs onto a steel platform. The marked iron pillars at its edge were meant to be seen through drifting ash.',
+   route:'Approach from the rails and follow them uphill. Turn the model to look behind the striped pillars. From this side you can see how little of the loading platform still has a floor.',
+   find:'The rail bed is built up with steel plates and slag brick. In the overhead view, follow the surviving track across the charred ground.',
+   features:['Rail','Oil barrels','Shafts']},
+  {id:'ironworks',name:'Splitspan Works',region:1,kind:'Industrial yard',size:[24,8,28],blocks:1933,ang:140,tilt:26,cut:4,
+   intro:'Two runs of iron catwalk divide a yard of broken slag brick. The open spaces between them once left room to move heavy loads.',
+   route:'Start at the broad dirt apron. Trace the line of the girders to the catwalk stairs, then circle around the taller brick remnant for the second work area.',
+   find:'Try the overhead view. The compact machinery sits close to the steel frames, while the shaft and pipe piles spill out across the yard.',
+   features:['Cast iron pipes','Steel pipes','Shafts']},
+  {id:'mill',name:'Girder Mill',region:1,kind:'Processing mill',size:[13,8,13],blocks:247,ang:-40,tilt:27,cut:4,
+   intro:'Tall girder legs still stand over a millstone and a broken drive. The blue bricks at the edge make this small mill easy to pick out.',
+   route:'Find the tiled wall and look along the overhead beam. Rotate beneath the line of the catwalk to see the steel wheel and pipework at ground level.',
+   find:'The gears tell you where power used to run. Follow the gaps between them to picture the shafts that once connected the mill.',
+   features:['Millstone','Steel cogwheels','Shafts']},
+  {id:'foundry',name:'Ashfall Foundry',region:2,kind:'Foundry yard',size:[29,8,22],blocks:1416,ang:37,tilt:27,cut:4,
+   intro:'Concrete, slag brick and a long stretch of collapsed machinery spread across an ash-covered foundation. The old works occupy nearly an entire clearing.',
+   route:'Walk the outer rim first. The lighter diorite and concrete stand out from the dark floor. Turn toward the catwalk stairs to see the gap between workstations.',
+   find:'Follow the surviving steel pipe bends back to the frames. There are basins and a millstone among the wreckage, with lengths of shaft stock nearby.',
+   features:['Basins','Steel pipes','Millstone']},
+  {id:'basin',name:'Flooded Works',region:1,kind:'Machine foundation',size:[19,6,17],blocks:595,ang:-30,tilt:29,cut:3,
+   intro:'Water has collected inside the old machine bed. Heavy casing and furnace reinforcement still hold the edges of the broken floor together.',
+   route:'Use the iron plate floor as your starting point. Look across the water toward the remains of the elevated walkway. The open side gives a clearer view of the girders below.',
+   find:'Check the difference in height between the water and the catwalk. This preview freezes the water at a representative level. It can flow differently in a world.',
+   features:['Oil barrels','Steel pipes','Shafts']},
+  {id:'scrapyard',name:'Slag Court',region:2,kind:'Scrap yard',size:[14,5,17],blocks:355,ang:-37,tilt:28,cut:3,
+   intro:'Bent railings and the white edges of cinder blocks outline an old scrap sorting yard. Charred timber lies across its brick floor.',
+   route:'Start by the surviving steps. Turn toward the broken girder and compare the raised walkway with the sorting floor beneath it.',
+   find:'Lower the layer slider to expose the old footprint. Small groups of parts sit beside the remains of much larger machines.',
+   features:['Steel pipes','Shafts','Steel cogwheels']},
+  {id:'depot',name:'Warning Post',region:1,kind:'Parts depot',size:[9,4,10],blocks:176,ang:35,tilt:25,cut:2,
+   intro:'A short gantry and a faded warning decal are all that mark this compact storage pad from a distance.',
+   route:'Follow the horizontal girder across the front. The paving changes from depleted soil to steel plates where the crew once handled the larger parts.',
+   find:'Look behind the casing for the outline of a large steel cogwheel. The sign is a landmark here. It does not predict the contents of a container.',
+   features:['Steel cogwheel','Shafts','Steel plates']},
+  {id:'pipeworks',name:'Pipe Junction',region:2,kind:'Pipe station',size:[12,4,12],blocks:123,ang:33,tilt:27,cut:2,
+   intro:'A surviving steel line threads between a few frames and two pale concrete ends. Most of the building around it is gone.',
+   route:'Come in alongside the exposed pipe. From overhead the changes in direction are much easier to follow than they are through the rebar.',
+   find:'The line is still fitted to the floor. Compare the elbows with the loose stacks of pipe in the larger yards.',
+   features:['Steel pipes','Shafts','Iron frames']},
+  {id:'brickworks',name:'Bluebrick Yard',region:2,kind:'Processing floor',size:[14,5,12],blocks:268,ang:-35,tilt:29,cut:3,
+   intro:'A strip of faded blue masonry breaks the grey of this ash-covered floor. Slag brick steps and burnt logs mark its perimeter.',
+   route:'Circle in from the blue corner and follow the surviving rim of the floor toward the low metal frames.',
+   find:'Switch to Overhead for a clearer look at where the brickwork gives way to ash. A basin is still set among the surrounding parts.',
+   features:['Basin','Shafts','Steel pipes']},
+  {id:'barrels',name:'Barrel Stop',region:2,kind:'Salvage site',size:[6,4,6],blocks:50,ang:-30,tilt:26,cut:2,
+   intro:'Four oil barrels, one striped corner and a broken length of railing make up this little roadside stop.',
+   route:'Stand on the open side to see how the containers sit against the frame. There is no interior. A single circuit covers the whole site.',
+   find:'Compare the footprint with Ashfall Foundry. A single hazard stripe does the work of a landmark on a site only six blocks wide.',
+   features:['Oil barrels','Shafts','Steel frame']}
+];
+
+const systems = [
+  {id:'salvage',part:'shafts',title:'Salvage',text:'Compare shaft and pipe piles before you dismantle a yard.',related:['ironworks','foundry']},
+  {id:'machines',part:'mill',title:'Machine recipes',text:'Check the parts and crafting layout for five early machines.',related:['mill','scrapyard']},
+  {id:'assembly',part:'gear',title:'Lockbox assembly',text:'Trace the two pressing cycles that can open a recovered lockbox.',related:['depot','basin']},
+  {id:'gas',part:'pipes',title:'Gas movement',text:'Compare how three gases move and disperse in the pack.',related:['pipeworks','foundry']}
+];
+const recipes = [
+  ['Millstone',' A  B  C ',['Cogwheel','Any planks','Block of andesite alloy'],'The cogwheel sits above the planks. The bottom ingredient is a full block of alloy.'],
+  ['Basin','   A AAAA',['Andesite alloy ingot'],'Place five ingots in a U shape, leaving the middle of the upper row empty.'],
+  ['Depot','    A  B ',['Andesite alloy sheet','Andesite casing'],'Place the sheet directly above the casing. Leave the other slots free.'],
+  ['Andesite machine','ECEDADEBE',['Andesite bearing','Andesite casing','Large cogwheel','Cogwheel','Shaft'],'Put a shaft in each corner. The bearing sits between the two small cogwheels.'],
+  ['Mechanical press',' A  B  C ',['Piston extension pole','Andesite machine','Block of iron'],'Make the andesite machine first, then place the pole above it and a full block of iron below.']
+];
+const gases=[
+  ['Steam',120,'Rises','Steam clears quickly. Look above the outlet for the rising cloud.'],
+  ['Carbon dioxide',1200,'Sinks','Carbon dioxide tends to settle low and lasts longer than steam. In-game exposure can cause weakness and slowness.'],
+  ['Ammonia',400,'Rises','Ammonia drifts upward, with a longer dispersal time than steam. Exposure in the game can cause blindness and damage.']
+];
