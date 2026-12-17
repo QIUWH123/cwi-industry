@@ -29,12 +29,32 @@ const slugs=['','forsaken-land','smoldering-barren'];
 const $v=$('viewer'),$a=$('article'),$s=$('search');
 const closeBtn='<button class="icon close" data-close aria-label="Close">'+icon('x')+'</button>';
 let filter=0,archive=false,activeRegion=0,lastFocus=null,current=null,dispose=null,returnHash='';
+// Native lazy loading can start several screens of large lossless stills at
+// once. Load each card as it approaches the viewport, including after filtering.
+function revealImage(img){
+  img.src=media(img.dataset.src);
+  img.removeAttribute('data-src');
+}
+const nearby=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries)if(isIntersecting){
+    nearby.unobserve(target);
+    if(target.isConnected&&target.hasAttribute('data-src'))revealImage(target);
+  }
+},{rootMargin:'160px 0px'}):null;
+function observePictures(root){
+  for(const img of root.querySelectorAll('img[data-src]')){
+    if(nearby)nearby.observe(img);else revealImage(img);
+  }
+}
+function forgetPictures(root){
+  if(nearby)for(const img of root.querySelectorAll('img[data-src]'))nearby.unobserve(img);
+}
 const toURL=id=>'#site/'+id;
 function siteCard(s){
   return `<a class="site" href="${toURL(s.id)}" data-id="${s.id}" aria-label="Explore ${s.name} in 3D">
     <div class="photo"><div class="corner"></div>
       <span class="tag">${icon('cube')}3D</span>
-      <img alt="" width="1056" height="658" src="${media('assets/sites/'+s.id+'/site.webp')}" loading="lazy">
+      <img alt="" width="1056" height="658" data-src="${media('assets/sites/'+s.id+'/site.webp')}" loading="lazy">
     </div>
     <div class="label"><div><div class="location">${icon('pin')}${regions[s.region]}${s.proposal?'<em>Proposal</em>':''}</div>
       <h3>${s.name}</h3></div><span class="arrow">${icon('external')}</span></div>
@@ -45,7 +65,9 @@ function drawArchive(){
   const shown=archive?pick:pick.slice(0,6);
   $('tally').textContent=pick.length;
   $('filters').innerHTML=regions.map((label,n)=>'<button aria-pressed="'+(filter===n)+'" data-filter="'+n+'">'+label+'</button>').join('');
+  forgetPictures($('library'));
   $('library').innerHTML=shown.map(siteCard).join('');
+  observePictures($('library'));
   $('library-heading').textContent=archive?'Structure archive':'Structures';
   $('more').hidden=archive;
   $('more').innerHTML='View all '+sites.length+' structures '+icon('arrow');
@@ -87,7 +109,7 @@ function page(kind,key){
   if(region){
     if(changing)regionPage(region);
   }else{
-    if(changing)$('biome').replaceChildren();
+    if(changing){forgetPictures($('biome'));$('biome').replaceChildren()}
     const nextFilter=(archive||kind==='structures')?Math.max(0,slugs.indexOf(key)):filter;
     if(changing||nextFilter!==filter||!$('library').childElementCount){
       filter=nextFilter;drawArchive();
@@ -125,6 +147,7 @@ const regionGuides = [
 function regionPage(n){
   const g=regionGuides[n],other=3-n;
   const local=sites.filter(s=>s.region===n&&!s.proposal);
+  forgetPictures($('biome'));
   $('biome').innerHTML=`
     <div class="breadcrumbs"><a href="#regions" class="next">${icon('back')}Regions &amp; Biomes</a>
     <a href="#region/${slugs[other]}">${regions[other]}${icon('arrow')}</a></div>
@@ -143,13 +166,14 @@ function regionPage(n){
       <article><h4>Finding a route</h4><p>${g.route}</p></article>
     </div>
     <div class="landmark">
-      <img src="${media('assets/'+g.detail+'.webp')}" alt="${g.caption}" loading="lazy" width="1260" height="630">
+      <img data-src="${media('assets/'+g.detail+'.webp')}" alt="${g.caption}" loading="lazy" width="1260" height="630">
       <div><h4>In the field</h4><h3>${sites.find(s=>s.id===g.examples[0]).name}</h3>
         <p>${g.landmark}</p><a class="next" href="#site/${g.examples[0]}">${icon('cube')}Explore in 3D</a></div>
     </div>
     <div class="section-head"><h2>Regional structures</h2>
       <a class="next" href="#archive/${slugs[n]}">Browse this region ${icon('arrow')}</a>
     </div><div class="library">${g.examples.map(id=>siteCard(sites.find(s=>s.id===id))).join('')}</div>`;
+  observePictures($('biome'));
 }
 
 const machinePoster=id=>media('assets/machines/'+id+'/site.webp');
@@ -159,13 +183,15 @@ const milestones=[
   ['Keep the line running','Put a mixer on shaft power, then build up to a furnace. Give hot metal, slag and waste gases a place to go before you start the next batch.','system/special','Special machines','heavy'],
   ['Reconstruct the gate','The old Stargate lies in ruins. Piece together its design from recovered records and put your factories to work making the precision components it needs.','project','Project notes','portal']
 ];
-function chooseStage(n){
+function chooseStage(n,defer=false){
   const buttons=document.querySelectorAll('[data-stage]');
   if(!milestones[n])n=0;
   buttons.forEach((el,i)=>el.setAttribute('aria-pressed',String(n===i)));
   const [title,text,link,action,image]=milestones[n];
-  $('phase').innerHTML=`<img src="${['doorway','heavy','portal'].includes(image)?machinePoster(image):media('assets/parts/'+image+'.webp')}" alt="">
+  forgetPictures($('phase'));
+  $('phase').innerHTML=`<img width="720" height="584" ${defer?'data-src':'src'}="${['doorway','heavy','portal'].includes(image)?machinePoster(image):media('assets/parts/'+image+'.webp')}" alt="">
     <div><h3>${title}</h3><p>${text}</p></div><a class="next" href="#${link}">${action} ${icon('arrow')}</a>`;
+  if(defer)observePictures($('phase'));
 }
 document.querySelector('.route').onclick=e=>{
   const b=e.target.closest('[data-stage]');
@@ -237,6 +263,7 @@ function hideModal(){
 function exitModal(){
   const target=returnHash||(archive?'#archive':activeRegion?'#region/'+slugs[activeRegion]:'#overview');
   history.replaceState(null,'',target);hideModal();
+  document.documentElement.classList.remove('direct');
   if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});
   else if(lastFocus?.dataset.id)document.querySelector('[data-id="'+lastFocus.dataset.id+'"]')?.focus({preventScroll:true});
   lastFocus=null;returnHash='';setNav();
@@ -285,9 +312,7 @@ function showSite(s) {
   const ring=lastFocus?.dataset.id&&selectedRegion===s.region?sites.filter(x=>x.region===selectedRegion&&(!activeRegion||!x.proposal)):sites;
   const idx=ring.indexOf(s);
   const btns=[['orbit','Exterior'],['cut','Cutaway'],['plan','Overhead']];
-  const extra={'bench':'Repair bench','store':'Parts store','terrain':'Terrain'};
-  const last=s.id==='last-lift';
-  if(last)btns.push(...Object.entries(extra));
+  if(s.id==='last-lift')btns.push(['terrain','Terrain']);
   const status=s.proposal?'Proposed workshop':'Development template';
   modal($v,`<div class="dialog-wrap">
     <div class="modal-head">
@@ -297,7 +322,7 @@ function showSite(s) {
     <div class="flex-view">
       <div class="inspect">
         <div class="stage" id="stage">
-          <img id="poster" src="${media('assets/sites/'+s.id+'/site.webp')}" alt="${s.name} exterior">
+          <img id="poster" fetchpriority="low" src="${media('assets/sites/'+s.id+'/site.webp')}" alt="${s.name} exterior">
           <canvas id="orbit" tabindex="0" aria-label="Rotate ${s.name} with the arrow keys. Shift and arrows turn by one degree. Plus and minus zoom. Home resets."></canvas>
           ${textureControl}
           <div class="gauge"><div id="steps" hidden>${icbutton('turn-left','Rotate left one degree','left')}${icbutton('turn-right','Rotate right one degree','right')}</div><span id="degrees">Loading 3D…</span></div>
@@ -359,24 +384,35 @@ function showSite(s) {
     $v.querySelectorAll('[data-view="cut"],[data-view="plan"]').forEach(b=>b.disabled=true);
   };
   canvas.addEventListener('webglcontextlost',fallback);
-  SiteModel.open(canvas,s,own.signal,display).then(m=>{
+  const onCutLoad=status=>{
+    if(detail||own.signal.aborted)return;
+    if(status==='loading')gauge.textContent='Loading layers…';
+    else $('hint').textContent='Layer lighting could not load. Select a layer to retry.';
+  };
+  SiteModel.open(canvas,{...s,onCutLoad},own.signal,display).then(m=>{
     if(own.signal.aborted||failed)return;
     model=m;enableTextures($v,m,own.signal);
+    const warm=()=>{if(!navigator.connection?.saveData)model?.prepareCuts('low')?.catch(()=>{})};
+    for(const control of [slider,$v.querySelector('[data-view="cut"]')]){
+      control.addEventListener('pointerenter',warm,{signal:own.signal});
+      control.addEventListener('focus',warm,{signal:own.signal});
+    }
     if(!detail)model.preset(pending);
   }).catch(fallback);
   slider.oninput=()=>model?.slice(Number(slider.value));
   $('angles').onclick=e=>{
     const key=e.target.closest('[data-view]')?.dataset.view;if(!key)return;
     active(key);
-    detail=Object.hasOwn(extra,key)?key:null;
+    detail=key==='terrain';
     $('height').hidden=!!detail;$('lens').hidden=!!detail||!model;$('steps').hidden=!!detail||!model;
     canvas.hidden=!!detail;poster.hidden=!detail&&!!model;
     $('stage').classList.toggle('detail',!!detail);
     if(detail){
       model?.spin(false);
-      poster.src=media('assets/last-lift/'+key+'.webp');poster.alt=extra[key];
-      gauge.textContent=extra[key];
-      $('hint').textContent={bench:'The lantern lights two steel gears beside the grindstone.',store:'The collapsed roof opens a view into the old spare parts store.',terrain:'Sample terrain, with the loading bay turned east.'}[key];
+      poster.src=media('assets/last-lift/terrain.webp');
+      poster.alt='Last Lift on sample terrain';
+      gauge.textContent='Terrain';
+      $('hint').textContent='Sample terrain, with the loading bay turned east.';
     }else{
       $('hint').textContent=tip;poster.src=media('assets/sites/'+s.id+'/site.webp');poster.alt=s.name+' exterior';
       pending=key;
@@ -419,53 +455,14 @@ function articleContent(t,body){
 }
 function starting(){
   articleContent({id:'start',title:'Getting started'},`
-    <p class="lead">This guide follows the Minecraft 1.21.1 NeoForge development build of Create Wasteland Industry.</p>
+    <p class="lead">This guide covers the Minecraft 1.21.1 development build of Create Wasteland Industry for NeoForge.</p>
     <ol class="steps">
-      <li><h3>Choose your build</h3><p>Check the Minecraft version on <a href="https://www.curseforge.com/minecraft/modpacks/create-wasteland-industry/files" target="_blank" rel="noopener">CurseForge</a>. The 1.20.1 Forge release is a separate pack. For access to the 1.21.1 build and its setup instructions, check <a href="https://discord.gg/sbJyC2qxX3" target="_blank" rel="noopener">CWI Discord</a>.</p></li>
-      <li><h3>Start a fresh world</h3><p>Use Java 21 for the 1.21.1 profile. Keep older worlds in their own profiles. Once outside the bunker, look back for the metal band around the entrance and mark the way home.</p></li>
-      <li><h3>Follow the girders</h3><p>Look for raised steel beams and bright warning stripes. Check the floor around broken machinery for <a href="#system/salvage">loose shafts and pipes</a>. A brush is useful for suspicious dirt or gravel.</p></li>
-      <li><h3>Set up your workshop</h3><p>Leave a clear path for shafts between your power source and the machines. Put storage beside the output so you can collect the first batch.</p></li>
+      <li><h3>Choose your build</h3><p>Find published builds on <a href="https://www.curseforge.com/minecraft/modpacks/create-wasteland-industry/files" target="_blank" rel="noopener">CurseForge</a>. The 1.20.1 release uses Forge. For access to the 1.21.1 build and installation instructions, visit <a href="https://discord.gg/sbJyC2qxX3" target="_blank" rel="noopener">CWI Discord</a>.</p></li>
+      <li><h3>Start a fresh world</h3><p>Set the 1.21.1 profile to use Java 21. Launch that profile, select <strong>Singleplayer</strong>, then choose <strong>Create New World</strong>. Keep older saves in their original profiles.</p></li>
     </ol>`);
 }
 function systemPage(t,part){
-  if(t.id==='salvage'){
-    articleContent(t,`<p>Count loose piles in a ruin to estimate how many parts you can take home. Installed pipes and mounted shafts are separate.</p>
-      <div class="split-actions" role="group" aria-label="Salvage material"><button data-part="0" aria-pressed="true">Shafts</button><button data-part="1" aria-pressed="false">Pipes</button></div>
-      <div class="salvage"><div class="part-display"><img id="part-img" alt=""><output id="yield" aria-live="polite"></output></div>
-      <div class="counts">${['Small','Regular','Large'].map((label,i)=>`<div class="count"><label for="qty${i}">${label}<small></small></label><div class="stepper">
-        ${icbutton('less','Remove a '+label.toLowerCase()+' pile','minus')}<input type="number" min="0" max="999" inputmode="numeric" value="${i===0?1:0}" id="qty${i}" aria-label="${label} piles">${icbutton('more','Add a '+label.toLowerCase()+' pile','plus')}</div></div>`).join('')}
-      </div></div><p id="harvest"></p>`);
-    let material=0;
-    const qty=Array.from($a.querySelectorAll('input'));
-    const counts=[[1,0,0],[1,0,0]];
-    function tally(){
-      const rates=[[3,8,15],[2,3,4]][material];
-      const n=counts[material].reduce((a,c,i)=>a+c*rates[i],0);
-      $('yield').textContent=n.toLocaleString('en-US')+(material?' pipes':' shafts');
-      qty.forEach((el,i)=>{
-        el.parentElement.previousElementSibling.querySelector('small').textContent=rates[i]+' per pile';
-        el.previousElementSibling.disabled=counts[material][i]===0;
-        el.nextElementSibling.disabled=counts[material][i]===999;
-      });
-    }
-    function choose(n){
-      material=n;
-      $a.querySelectorAll('[data-part]').forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)));
-      $('part-img').src=media('assets/parts/'+(n?'pipes':'shafts')+'.webp');
-      $('harvest').textContent=n?'Use a stone pickaxe or better for pipe piles. Each pile yields pipes of its own material. Count different metals separately.':'Shaft piles yield Create shafts. Use them to carry rotation from a power source to a machine.';
-      qty.forEach((el,i)=>el.value=counts[n][i]);
-      tally();
-    }
-    $a.querySelector('.split-actions').onclick=e=>{const b=e.target.closest('button');if(b)choose(Number(b.dataset.part))};
-    qty.forEach((el,i)=>{
-      const amount=()=>Math.min(999,Math.max(0,Math.trunc(Number(el.value)||0)));
-      const change=n=>{el.value=n;counts[material][i]=n;tally()};
-      el.previousElementSibling.onclick=()=>change(Math.max(0,amount()-1));
-      el.nextElementSibling.onclick=()=>change(Math.min(999,amount()+1));
-      el.oninput=()=>{counts[material][i]=amount();tally()};
-      el.onchange=()=>change(amount());
-    });choose(0);
-  }else if(t.id==='assembly'){
+  if(t.id==='assembly'){
     articleContent(t,`<p>Feed a lockbox into the mechanical press. The sequence runs three presses per cycle and takes two cycles to finish.</p>
       <div class="sequence"><img class="press-image" src="${machinePoster('press')}" alt="Mechanical press"><div id="passes"></div>
       <div class="progress-row"><b id="pass-label" aria-live="polite"></b><div class="stepper">${icbutton('less','Previous operation','left')}${icbutton('more','Next operation','right')}</div></div>
@@ -496,7 +493,7 @@ const equipment={
   tower:[-34,19,'Distillation tower','Nine burners heat a 3 × 3 steel tank ten blocks high. The controller sits at the center of the front face, on the lowest tank layer.'],
   basin:[-35,30,'Open basin','An open top gives gases a way out. Try fitting a lid to the same basin.'],
   covered:[-35,30,'Basin with lid','Lower the layer slider to see the basin beneath the lid.'],
-  tank:[-35,25,'Steel tank','This 2 × 2 steel tank has a glass window on each side. Lower the Layers slider to inspect the rim.'],
+  tank:[-35,25,'Steel tank','Switch gases to see the contents change through the windows of the sealed tank.'],
   pipes:[32,25,'Steel pipes','The bend carries gas to the open end. A blocked or submerged outlet stops the release.']
 };
 const gasSources=['tank','basin','covered','pipes'];
@@ -506,7 +503,7 @@ function equipmentPanel(mode){
     ${mode?`<div class="running" role="group" aria-label="Machine state"><button data-mode="idle"><i></i>Idle</button><button data-mode="working"><i></i>Working</button></div>`:''}
     <div class="machine-frame">
       <div class="machine-picture">
-        <img id="machine-still" alt="">
+        <img id="machine-still" fetchpriority="low" alt="">
         <canvas tabindex="0" id="machine-view" aria-describedby="machine-caption"></canvas>
         ${textureControl}
       </div>
@@ -582,16 +579,13 @@ function equipmentViewer(){
 }
 
 function lesson(t,part){
-  const state={gas:0,source:1,rate:0,machine:0,pump:1,speed:1,heat:1,armor:33,heater:11,height:4,layout:0,working:!matchMedia("(prefers-reduced-motion: reduce)").matches};
+  const state={gas:0,source:1,rate:0,machine:0,pump:2,extractorRpm:128,vesselRpm:64,heat:1,armor:33,heater:11,height:4,working:!matchMedia("(prefers-reduced-motion: reduce)").matches};
   if(t.id==='special'&&machineLinks.includes(Number(part)))state.machine=machineLinks.indexOf(Number(part));
   const introductions={
     gas:'Choose a gas and compare what happens in a tank, an open or covered basin, and a steel pipe.',
     special:'Choose a machine to check its drive, connections and operating limits.',
     heat:'Adjust the blast furnace, then lower the visible layers to inspect the heaters and the lining.',
     oil:'Build a TFMG distillation tower for five fractions of crude oil. Each fraction needs its own outlet.'
-  };
-  const learnMore={
-    oil:'<a class="next" href="#system/gas">Gas containment '+icon('arrow')+'</a>'
   };
   const choices=(key,label,items)=>'<div class="choices" role="group" aria-label="'+label+'">'+items.map((text,i)=>'<button type="button" data-choice="'+key+'" data-value="'+i+'" aria-pressed="'+(i===state[key])+'">'+text+'</button>').join('')+'</div>';
   function gasLesson(){
@@ -606,20 +600,39 @@ function lesson(t,part){
     return controls+cardText(gas.name+(rising?' rises':' sinks'),source==='pipes'?pipe:gas.route);
   }
   const cardText=(a,b)=>'<div class="feature"><strong>'+a+'</strong><small>'+b+'</small></div>';
+  const slide=(key,label,min,max)=>`<div class="tuning"><label for="tune-${key}">${label}<output for="tune-${key}"></output></label>
+    <input id="tune-${key}" data-adjust="${key}" type="range" min="${min}" max="${max}" value="${state[key]}" aria-describedby="explain-${key}">
+    <small id="explain-${key}"></small></div>`;
+  function label(key,text,desc=''){
+    const el=$('tune-'+key);
+    el.value=state[key];
+    el.parentElement.querySelector('output').textContent=text;
+    el.setAttribute('aria-valuetext',text);
+    $('explain-'+key).textContent=desc;
+  }
+  const shaftSpeed=key=>slide(key,'Shaft speed',1,256);
   function machineLesson(){
     if(state.machine===3)return '<h3>How fast should the incubator run?</h3>'+cardText('Eight independent slots · 64 RPM minimum','Each slot tracks its own timer. Replacing a plate resets that slot. Extra speed above the minimum will not shorten its processing time.');
     if(state.machine===1){
       const rpm=[32,64,128][state.heat];
       return '<h3>What is under the engine?</h3>'+choices('heat','Heater',['Passive heater','Kindled burner','Seething burner'])+cardText((state.working?'':'Rated output · ')+rpm+' RPM · '+(rpm*32).toLocaleString('en-US')+' SU capacity','The engine reads the heater directly below it. Check the load on the network before adding another machine.');
     }
-    if(state.machine===2)return '<h3>What makes the vessel different?</h3>'+cardText('Sealed mixing · 3 tanks of 1,000 mB','The vessel retains gas. Supply items through the four input slots and use pipes for fluid transfers.')+'<p>Check the speed required by the recipe. The drive can turn in either direction.</p>';
-    const count=state.pump+1,rpm=[64,128,256][state.speed],amount=rpm<128?0:Math.round(count*500*rpm/256);
-    return '<h3>How much lava can you extract?</h3>'+choices('pump','Pump count',['1 pump','2 pumps','3 pumps'])+choices('speed','Shaft speed',['64 RPM','128 RPM','256 RPM'])+cardText(!state.working?'Idle · no lava output':amount?amount.toLocaleString('en-US')+' mB every 40 ticks':'Stopped · below 128 RPM','Pump load at the selected speed is '+(32*count*rpm).toLocaleString('en-US')+' SU. '+(amount?'Keep enough tank space for the next burst.':'Each pump must reach the minimum speed. Adding another pump will increase the load.'))+'<p class="fine">Assumes a valid floor and assembly, enough stress capacity and an empty output tank.</p>';
+    if(state.machine===2)return '<h3>What makes the vessel different?</h3>'+shaftSpeed('vesselRpm')+
+      cardText('Sealed mixing · 3 tanks of 1,000 mB','The vessel retains gas. Supply items through the four input slots and use pipes for fluid transfers.');
+    return '<h3>How much lava can you extract?</h3>'+slide('pump','Pump count',1,3)+shaftSpeed('extractorRpm')+
+      '<div class="feature" id="extractor-summary" aria-live="polite"><strong></strong><small></small></div>'+
+      '<p class="fine">Assumes a valid floor and assembly, enough stress capacity and an empty output tank.</p>';
+  }
+  function tuneExtractor(){
+    const {pump,extractorRpm:rpm,working}=state;
+    label('pump',pump===1?'1 pump':pump+' pumps');
+    label('extractorRpm',rpm+' RPM','Each pump needs at least 128 RPM to extract lava.');
+    const amount=rpm<128?0:Math.round(pump*500*rpm/256);
+    const summary=$('extractor-summary');
+    summary.querySelector('strong').textContent=!working?'Idle · no lava output':amount?amount.toLocaleString('en-US')+' mB every 40 ticks':'No lava below 128 RPM';
+    summary.querySelector('small').textContent='Pump load at this speed is '+(32*pump*rpm).toLocaleString('en-US')+' SU.';
   }
   function heatLesson(){
-    const slide=(key,label,min,max)=>`<div class="tuning"><label for="tune-${key}">${label}<output for="tune-${key}"></output></label>
-      <input id="tune-${key}" data-adjust="${key}" type="range" min="${min}" max="${max}" value="${state[key]}">
-      <small id="explain-${key}"></small></div>`;
     return '<h3>Blast furnace</h3>'+slide('heater','Total heat',0,15)+slide('armor','Reinforcement',0,Workshop.maxArmor(state.height))+slide('height','Furnace height',4,8)+
       '<div class="feature" id="furnace-summary" aria-live="polite"></div>';
   }
@@ -632,13 +645,6 @@ function lesson(t,part){
       return n?n+' '+type:'';
     }).filter(Boolean);
     const steel=Math.max(0,armor-slots),iron=armor-2*steel;
-    function label(key,text,desc){
-      const el=$('tune-'+key);
-      el.value=state[key];
-      el.parentElement.querySelector('output').textContent=text;
-      el.setAttribute('aria-valuetext',text);
-      $('explain-'+key).textContent=desc;
-    }
     $('tune-armor').max=capacity;
     label('heater',heater+' / 15 points',burners.join(' · ')||'No heaters installed');
     label('armor',armor+' / '+capacity+' armor',iron+' cast iron · '+steel+' steel');
@@ -649,9 +655,9 @@ function lesson(t,part){
        <div class="thermometer"><i style="width:${100*target/2400}%"></i></div><small>${working?'':'Idle preview. '}${note}</small>`;
   }
   function oilLesson(){
-    const guide=state.layout?'This is the working arrangement. TFMG looks straight up from the controller, starting with an output directly above the dial.':'The outlets are on the left here so you can see the dial. When building in Minecraft, use “Above controller” so TFMG can detect them.';
-    return '<h3>TFMG distillation tower</h3>'+choices('layout','Outlet placement',['Left of tank','Above controller'])+
-      '<p>'+guide+'</p>'+cardText('Five outlets · Four industrial pipes','Alternate outputs and pipes, starting and ending with an output. Use the Layers slider to inspect each connection.');
+    return '<h3>TFMG distillation tower</h3>'+
+      '<p>Place the first outlet directly above the controller. TFMG checks the same vertical column for the rest of the outlets.</p>'+
+      cardText('Five outlets · Four industrial pipes','Place one industrial pipe between each pair of outlets. Use the Layers slider to inspect each connection.');
   }
 
   const lessons={gas:gasLesson,special:machineLesson,heat:heatLesson,oil:oilLesson};
@@ -677,7 +683,7 @@ function lesson(t,part){
     <div class="workbench">
       ${equipmentPanel(t.id!=='gas')}
       <div><div id="experiment" class="experiment"></div>
-        ${t.id==='gas'?graph:''}${learnMore[t.id]||''}
+        ${t.id==='gas'?graph:''}
       </div>
     </div>`);
   if(t.id==='gas'){
@@ -689,8 +695,8 @@ function lesson(t,part){
   function selectedModel(){
     if(t.id==='gas')return gasSources[state.source];
     if(t.id==='heat')return 'furnace-33';
-    if(t.id==='oil')return state.layout?'tower-build':'tower';
-    if(state.machine===0)return 'extractor-'+(state.pump+1);
+    if(t.id==='oil')return 'tower';
+    if(state.machine===0)return 'extractor-'+state.pump;
     if(state.machine===1)return ['engine-passive','engine','engine-hot'][state.heat];
     return machineIds[state.machine];
   }
@@ -723,7 +729,6 @@ function lesson(t,part){
   }
   const target=$('experiment');
   function syncModel(){
-    const rpm=state.machine===0?[64,128,256][state.speed]:state.machine===1?[32,64,128][state.heat]:64;
     if(t.id==='gas'){
       const source=selectedModel(),open=source==='basin'||source==='pipes',gas=gases[state.gas];
       $('drift').hidden=!open;
@@ -731,11 +736,18 @@ function lesson(t,part){
       $('release').hidden=!open;
       $('exposure').textContent=gas.effect;
       const amount=open?dispersal():0;
-      display(source,{rpm:0,working:state.working&&open&&amount>.0001,gas:open?gas:null,airborne:amount,pipe:source==='pipes'});
+      display(source,{rpm:0,working:state.working&&(source==='tank'||(open&&amount>.0001)),
+        contents:source==='tank'?gas.id:null,gas:open?gas:null,airborne:amount,pipe:source==='pipes'});
       $('machine-caption').textContent=source==='basin'?'The cloud shows how the gas drifts. The graph tracks how much remains in the air.':equipment[source][3];
       return;
     }
+    let rpm=128;
     if(t.id==='heat')tune();
+    if(t.id==='special'){
+      rpm=[state.extractorRpm,[32,64,128][state.heat],state.vesselRpm,64][state.machine];
+      if(state.machine===0)tuneExtractor();
+      if(state.machine===2)label('vesselRpm',rpm+' RPM','Check the minimum speed for your recipe. The shaft can turn in either direction.');
+    }
     $a.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.mode==='working')===state.working)));
     display(selectedModel(),{rpm,working:state.working&&(t.id!=='heat'||state.heater>0),height:state.height,heater:state.heater,armor:state.armor});
   }
@@ -751,7 +763,7 @@ function lesson(t,part){
     const key=e.target.dataset.adjust;
     if(!key)return;
     state[key]=Number(e.target.value);
-    state.armor=Math.min(state.armor,Workshop.maxArmor(state.height));
+    if(key==='height')state.armor=Math.min(state.armor,Workshop.maxArmor(state.height));
     syncModel();
   };
   $a.querySelector('.entry').onclick=e=>{
@@ -773,7 +785,7 @@ function lesson(t,part){
 
 
 const findList=[
-  ['Getting started','Guide','#start','install download forge java neoforge version worlds first steps'],
+  ['Getting started','Guide','#start','install download setup forge java neoforge version launcher profile singleplayer world'],
   ...sites.map(s=>[s.name,regions[s.region]+' · '+s.kind,toURL(s.id),s.features.join(' ')+' '+s.intro]),
   ...systems.map(s=>[s.title,'System','#system/'+s.id,s.text+(s.id==='gas'?' steam ammonia carbon dioxide':'')]),
   ...[1,2].map(i=>[regions[i],'Region','#region/'+slugs[i],'biome '+regionGuides[i].terrain]),
@@ -825,15 +837,18 @@ function route(jump=false){
   if(area==='credits'){credits();return}
   if(current)hideModal();
   if(area==='site'){history.replaceState(null,'','#structures');route(true);return}
-  if(area==='main'){window.scrollTo(0,0);return}
+  if(area==='main'){document.documentElement.classList.remove('direct');window.scrollTo(0,0);return}
   returnHash='';lastFocus=null;
   page(area,key);
+  document.documentElement.classList.remove('direct');
   if(area==='progression'&&key)chooseStage(Number(key)-1);
   if(['structures','overview','systems','regions','progression','about'].includes(area)){
     $(area).scrollIntoView({block:'start'});
   }else if(jump||area==='archive'||area==='region')window.scrollTo(0,0);
   setNav();
 }
-chooseStage(0);
-drawArchive();route();
+observePictures($('systems'));
+chooseStage(0,true);
+route();
+if(!activeRegion&&!$('library').childElementCount)drawArchive();
 window.addEventListener('hashchange',()=>route());

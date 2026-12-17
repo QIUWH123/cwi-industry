@@ -30,7 +30,7 @@ const SiteModel = (() => {
       if(c.a<(translucent?0.001:0.45))discard;
       gl_FragColor=vec4(c.rgb,translucent?c.a:1.0);
     }`;
-  function gpu(gl,verts,texture) {
+  function gpu(gl,verts,texture,triangles) {
     const program=gl.createProgram();
     for(const [type,src] of [[gl.VERTEX_SHADER,vShader],[gl.FRAGMENT_SHADER,fShader]]) {
       const shader=gl.createShader(type);
@@ -70,6 +70,12 @@ const SiteModel = (() => {
       gl.bindBuffer(gl.ARRAY_BUFFER,vertices);
       const ix=new Uint16Array(verts.length/20*6);
       for(let i=0,j=0;i<ix.length;i+=6,j+=4) ix.set([j,j+1,j+2,j,j+2,j+3],i);
+      // The extractor's bevels end in right triangles. Share the same
+      // four-corner tile layout, but draw only its first half.
+      if(triangles)for(const i of triangles){
+        const j=i*4;
+        ix.set([j,j+1,j+3,j,j,j],i*6);
+      }
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indices);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);
     }
@@ -99,7 +105,7 @@ const SiteModel = (() => {
         if(overlays){
           gl.bufferSubData(gl.ARRAY_BUFFER,start*40,verts.subarray(start*20,(start+overlays)*20));
           if(wet){
-            // Only the nearest water surface contributes to its tint.
+            // Only the nearest fluid surface contributes to its tint.
             gl.colorMask(false,false,false,false);
             gl.drawElements(gl.TRIANGLES,wet*6,gl.UNSIGNED_SHORT,start*12);
             gl.colorMask(true,true,true,true);
@@ -120,7 +126,7 @@ const SiteModel = (() => {
     };
   }
   // Software fallback also accepts continuous angles on devices with WebGL switched off.
-  function raster(canvas,verts,texture) {
+  function raster(canvas,verts,texture,triangles) {
     const context=canvas.getContext('2d');
     const tmp=document.createElement('canvas');
     tmp.width=texture.width;tmp.height=texture.height;
@@ -156,6 +162,7 @@ const SiteModel = (() => {
       }
       for(let face=0;face<count+puffs;face++){
         const effect=face>=count,i=20*(effect?start+face-count:face);
+        const half=triangles?.has(face);
         const [x,y,z]=project(i),b=project(i+5),d=project(i+15);
         const bx=b[0]-x,by=b[1]-y,dx=d[0]-x,dy=d[1]-y;
         const det=bx*dy-by*dx;
@@ -169,7 +176,7 @@ const SiteModel = (() => {
           let v=((row+.5-y)*bx-(col+.5-x)*by)/det;
           // Shared edges can round outwards on both sides. Keep boundary
           // samples and clamp them inside the current tile before indexing.
-          if(u< -1e-8||u>1+1e-8||v< -1e-8||v>1+1e-8)continue;
+          if(u< -1e-8||u>1+1e-8||v< -1e-8||v>1+1e-8||(half&&u+v>1+1e-8))continue;
           u=clamp(u,0,1-1e-9);v=clamp(v,0,1-1e-9);
           const t=z+(b[2]-z)*u+(d[2]-z)*v,k=row*w+col;
           if(depth[k]>=t)continue;
@@ -271,17 +278,25 @@ const SiteModel = (() => {
     const minLayer=site.minLayer??1;
     const images=[];
     let unlit=!!previousView?.unlit;
+    async function sheet(file,priority='high'){
+      const image=new Image();
+      image.fetchPriority=priority;
+      const cancel=()=>image.removeAttribute('src');
+      signal.addEventListener('abort',cancel,{once:true});
+      try{
+        image.src=media(root+file);
+        await image.decode();
+        signal.throwIfAborted();
+        return image;
+      }finally{signal.removeEventListener('abort',cancel)}
+    }
     function texture(raw){
       const i=Number(raw);
-      if(!images[i]){
-        const img=new Image();
-        img.src=media(root+(raw?'pack.webp':kit?'parts.webp':'light.webp'));
-        images[i]=img.decode().then(()=>img).catch(err=>{images[i]=null;throw err});
-      }
-      return images[i];
+      return images[i]??=sheet(raw?'pack.webp':kit?'parts.webp':'light.webp')
+        .catch(err=>{images[i]=null;throw err});
     }
     async function load(name){
-      const response=await fetch(media(root+name),{signal});
+      const response=await fetch(media(root+name),{signal,priority:'high'});
       if(!response.ok)throw Error('Missing model');
       return name.endsWith('.json')?response.json():response.arrayBuffer();
     }
@@ -304,10 +319,31 @@ const SiteModel = (() => {
         frames=[];
       }
       if(renderer)renderer.geometry(motion.verts);
-      else renderer=gl?gpu(gl,motion.verts,img):raster(canvas,motion.verts,img);
+      else {
+        const triangles=live?.triangles&&new Set(live.triangles);
+        renderer=gl?gpu(gl,motion.verts,img,triangles):raster(canvas,motion.verts,img,triangles);
+      }
       rebuild=false;
     }
     setup();
+    // Larger structures keep cut-only lighting tiles in a second lossless
+    // sheet. They occupy unused coordinates in the first. The offline copy
+    // already has both sheets composited, so it needs no extra decoding.
+    let separateCuts=!site.machine&&!globalThis.guideAssets&&data.byteLength>=40000,loadingCuts;
+    function prepareCuts(priority='high'){
+      if(!separateCuts)return;
+      return loadingCuts??=Promise.all([texture(false),sheet('cuts.webp',priority)]).then(([base,cuts])=>{
+        signal.throwIfAborted();
+        if(base.width!==cuts.width||base.height!==cuts.height)throw Error('Invalid lighting tiles');
+        const full=document.createElement('canvas');
+        full.width=base.width;full.height=base.height;
+        const ctx=full.getContext('2d');
+        ctx.drawImage(base,0,0);ctx.drawImage(cuts,0,0);
+        images[0]=Promise.resolve(full);
+        if(!unlit)renderer.setTexture(full);
+        separateCuts=false;
+      }).finally(()=>{loadingCuts=null});
+    }
     async function toggleUnlit(){
       const next=!unlit,atlas=await texture(next);
       if(signal.aborted)return;
@@ -324,12 +360,25 @@ const SiteModel = (() => {
       options={...options,...next};redraw();
     }
     const pointers=new Map();
-    let spinning=false,previous=0;
+    let spinning=false,previous=0,waitingForCut=false;
     function paint(time) {
       frame=0;
       const w=canvas.clientWidth,h=canvas.clientHeight;
       if(!w||!h)return;
       if(rebuild)setup();
+      if(separateCuts&&!unlit&&layer<levels){
+        if(!waitingForCut){
+          waitingForCut=true;
+          site.onCutLoad?.('loading');
+          prepareCuts().catch(()=>{
+            if(!signal.aborted&&!unlit&&layer<levels){
+              preset('orbit');
+              site.onCutLoad?.('failed');
+            }
+          }).finally(()=>{waitingForCut=false;redraw()});
+        }
+        return;
+      }
       if(spinning){
         if(previous)yaw+=Math.min(80,time-previous)*.018;
         previous=time;
@@ -348,9 +397,9 @@ const SiteModel = (() => {
       renderer.draw(W,H,{C,R:R.map(v=>v*fit/w),U:U.map(v=>v*fit/h),F,T:[panX,panY],count,...changes});
       onView({yaw:((yaw%360)+360)%360,pitch,layer,levels,zoom,panX,panY,view,spinning,unlit});
       if(!spinning&&motion.moving&&options.working&&!signal.aborted){
-        // Let the texture's own frame duration drive water. Software mode
+        // Animated fluids use the texture's own frame duration. Software mode
         // redraws moving machines at a lower cadence to limit power use.
-        timer=setTimeout(redraw,motion.water?(gl?36:82):(gl?12:42));
+        timer=setTimeout(redraw,motion.fluid?(gl?36:82):(gl?12:42));
       }
     }
     function redraw(){
@@ -420,7 +469,7 @@ const SiteModel = (() => {
       ({yaw,pitch,zoom,panX,panY,spinning}=previousView);
       slice(previousView.layer===previousView.levels?levels:previousView.layer);
     }else preset('orbit');
-    return {rotate,magnify,slice,preset,spin,simulation,toggleUnlit};
+    return {rotate,magnify,slice,preset,spin,simulation,toggleUnlit,prepareCuts};
   }
   return {open};
 })();

@@ -213,11 +213,12 @@ const Workshop=(()=>{
   function animate(model,live){
     const {verts,layers}=model,base=verts.slice();
     const groups=live.groups||[],sprites=live.sprites||[];
-    const {water,particles}=live;
+    const {water,tank,particles}=live;
+    const fluid=tank||water;
     const start=base.length/20;
     let buffer=verts,wet=0;
-    if(water||particles){
-      const slots=water?Math.max(...water.layers.map(cut=>cut.length)):particleLimit;
+    if(fluid||particles){
+      const slots=fluid?Math.max(...fluid.layers.map(cut=>cut.length)):particleLimit;
       buffer=new Int16Array(base.length+20*slots);buffer.set(base);
       for(let i=start;i<start+slots;i++){
         const j=i*20;buffer[j+8]=buffer[j+13]=buffer[j+14]=buffer[j+19]=16;
@@ -257,15 +258,16 @@ const Workshop=(()=>{
         const tile=working?frames[Math.floor(elapsed/period)%frames.length]:idle;
         dirty=moveTile(buffer,i,tile)||dirty;
       }
-      if(water){
-        const cut=water.layers[Math.min(layer,water.layers.length)-1];
+      if(fluid){
+        const cut=fluid.layers[Math.min(layer,fluid.layers.length)-1];
+        const filling=tank?.frames[options.contents||'steam'];
         wet=cut.length;
         for(let j=0;j<wet;j++){
-          const q=cut[j],sequence=water.frames[q[0]],i=start+j;
+          const q=cut[j],sequence=filling||fluid.frames[q[0]],i=start+j;
           if(prior!==layer){
             for(let k=0;k<4;k++)for(let c=0;c<3;c++)buffer[i*20+k*5+c]=Math.round(512*q[1+k*3+c]);
           }
-          moveTile(buffer,i,sequence[Math.floor(elapsed/water.dt)%sequence.length]);
+          moveTile(buffer,i,sequence[Math.floor(elapsed/fluid.dt)%sequence.length]);
         }
       }
       prior=layer;
@@ -273,7 +275,7 @@ const Workshop=(()=>{
       if(puffs?.length)faceCamera(buffer,start,puffs,right,up,eye);
       return {relit:dirty,wet,start,puffs:puffs?.length||0};
     }
-    return {verts:buffer,base,refresh,moving:!!(groups.length||sprites.length||water||particles),water:!!water};
+    return {verts:buffer,base,refresh,moving:!!(groups.length||sprites.length||fluid||particles),fluid:!!fluid};
   }
   return {maxArmor,heaterTypes,furnaceHeat,furnacePlan,furnace,animate,emit,airborne};
 })();

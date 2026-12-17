@@ -11,7 +11,16 @@
 <meta property="og:image" content="https://qiuwh123.github.io/cwi-industry/assets/wastes.webp">
 <link rel="icon" type="image/svg+xml" href="assets/emblem.svg">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/anton-latin-400-normal.woff2">
-<link rel="preload" as="image" href="assets/wastes.webp">
+<script>
+  // A direct link should download its destination first.
+  if (/^#(site\/|system\/|archive\b|region\/|start$|credits$|project$)/.test(location.hash)) {
+    document.documentElement.classList.add('direct');
+  } else if (/^https?:$/.test(location.protocol)) {
+    const cover=document.createElement('link');
+    cover.rel='preload';cover.as='image';cover.fetchPriority='high';
+    cover.href='assets/wastes.webp';document.head.append(cover);
+  }
+</script>
 <link rel="stylesheet" href="field.css">
 <script defer src="guide.js"></script>
 <script defer src="kinetics.js"></script>
@@ -72,19 +81,19 @@
     <div class="section-head"><h2>Systems</h2></div>
     <div class="systems">
       <a class="subject" href="#system/gas">
-        <img class="drawing" src="assets/machines/vent/site.webp" width="720" height="584" loading="lazy" alt="">
+        <img class="drawing" data-src="assets/machines/vent/site.webp" width="720" height="584" loading="lazy" alt="">
         <span>Gas &amp; pollution<i data-icon="arrow"></i></span>
       </a>
       <a class="subject" href="#system/special">
-        <img class="drawing" src="assets/machines/engine/site.webp" width="720" height="584" loading="lazy" alt="">
+        <img class="drawing" data-src="assets/machines/engine/site.webp" width="720" height="584" loading="lazy" alt="">
         <span>Special machines<i data-icon="arrow"></i></span>
       </a>
       <a class="subject" href="#system/heat">
-        <img class="drawing" src="assets/machines/furnace-card/site.webp" width="720" height="584" loading="lazy" alt="">
+        <img class="drawing" data-src="assets/machines/furnace-card/site.webp" width="720" height="584" loading="lazy" alt="">
         <span>Heat &amp; metallurgy<i data-icon="arrow"></i></span>
       </a>
       <a class="subject" href="#system/oil">
-        <img class="drawing" src="assets/machines/tower-card/site.webp" width="720" height="584" loading="lazy" alt="">
+        <img class="drawing" data-src="assets/machines/tower-card/site.webp" width="720" height="584" loading="lazy" alt="">
         <span>Oil refining<i data-icon="arrow"></i></span>
       </a>
     </div>

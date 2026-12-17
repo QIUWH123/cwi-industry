@@ -80,7 +80,6 @@ const sites = [
 ];
 
 const systems = [
-  {id:'salvage',part:'shafts',title:'Salvage',text:'Compare shaft and pipe piles before you dismantle a yard.'},
   {id:'assembly',part:'gear',title:'Lockbox assembly',text:'Trace the two pressing cycles that can open a recovered lockbox.'},
   {id:'gas',part:'pipes',title:'Gas & pollution',text:'Steam, carbon dioxide, ammonia, chlorine, open basin, basin with lid, steel tank, steel pipes, oxygen displacement, containment, gas filtration, ocular shielding and repeated leaks.'},
   {id:'special',part:'gear',title:'Special machines',text:'Lava extractor, Stirling engine, mixing vessel and incubator.'},
