@@ -5,28 +5,30 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#171819">
 <title>Wasteland Field Guide · Create Wasteland Industry</title>
-<meta name="description" content="Explore Create Wasteland Industry in 3D. Survey 12 industrial sites, compare salvage, and check mechanical recipes for the Minecraft 1.21.1 development pack.">
+<meta name="description" content="Explore two wasteland biomes, learn how the machines work, follow the road to the Stargate and tour the ruins of Create Wasteland Industry in 3D.">
 <meta property="og:title" content="CWI · Wasteland Field Guide">
-<meta property="og:description" content="Rotate industrial ruins, slice through the workshop and follow the machinery of Create Wasteland Industry.">
+<meta property="og:description" content="Explore the regions, industrial systems, progression and 3D ruins of Create Wasteland Industry.">
 <meta property="og:image" content="https://qiuwh123.github.io/cwi-industry/assets/wastes.webp">
 <link rel="icon" type="image/svg+xml" href="assets/emblem.svg">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/anton-latin-400-normal.woff2">
 <link rel="preload" as="image" href="assets/wastes.webp">
 <link rel="stylesheet" href="field.css">
 <script defer src="guide.js"></script>
+<script defer src="kinetics.js"></script>
 <script defer src="viewer.js"></script>
 <script defer src="field.js"></script>
 </head>
 <body>
-<a href="#structures" class="skip">Skip to structures</a>
+<a href="#main" class="skip">Skip to content</a>
 <header class="mast">
   <div class="wrap head-inner">
     <a class="brand" href="#overview" aria-label="CWI home"><img src="assets/emblem.svg" width="43" height="43" alt="">CWI</a>
     <nav id="navigation" aria-label="Field guide">
       <a href="#overview" aria-current="location">Overview</a>
-      <a href="#structures">Structures</a>
       <a href="#regions">Regions</a>
       <a href="#systems">Systems</a>
+      <a href="#progression">Progression</a>
+      <a href="#structures">Structures</a>
       <a href="#about">About</a>
     </nav>
     <div class="actions">
@@ -36,49 +38,82 @@
     </div>
   </div>
 </header>
-<main>
+<main id="main" tabindex="-1">
   <section id="overview" class="hero" aria-labelledby="hero-title">
     <div class="wrap sky">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="stripes"></span>Create Wasteland Industry</div>
-        <h1 id="hero-title">Wasteland<br>Field Guide</h1>
-        <p>Explore the ruins, recover machinery and put industry back in motion.</p>
+        <div class="eyebrow"><span class="stripes"></span>Wasteland field guide</div>
+        <h1 id="hero-title">Create Wasteland<br>Industry</h1>
+        <p>Cross the ash fields, rebuild your industry and piece together the Stargate.</p>
         <div class="cta">
-          <a class="btn primary" href="#structures">Explore structures<i data-icon="down"></i></a>
+          <a class="btn primary" href="https://www.curseforge.com/minecraft/modpacks/create-wasteland-industry" target="_blank" rel="noopener">Explore the modpack<i data-icon="external"></i></a>
           <a class="btn ghost" href="#start"><i data-icon="book"></i>Getting started</a>
         </div>
       </div>
       <div class="version"><i data-icon="cube"></i>Minecraft 1.21.1 <b></b> NeoForge</div>
     </div>
   </section>
-  <section class="wrap section" id="structures">
-    <div class="section-head">
-      <h2>Structures <small id="tally">12</small></h2>
-      <div class="filters" id="filters" role="group" aria-label="Filter structures by region"></div>
-    </div>
-    <div class="library" id="library"></div>
-    <button class="more" id="more" aria-controls="library"></button>
-    <noscript><p>Enable JavaScript to explore the 3D archive and interactive guides.</p>
-      <a href="assets/sites/last-lift/site.webp">View the Last Lift workshop</a></noscript>
-  </section>
-  <section class="wrap section supporting" id="regions">
-    <div class="section-head"><h2>Regions</h2></div>
+  <section class="wrap section" id="regions">
+    <div class="section-head"><h2>Regions &amp; Biomes</h2></div>
     <div class="regions">
       <article class="region fl">
-        <div class="eyebrow"><i data-icon="trees"></i>Region 01</div><h3>Forsaken Land</h3>
+        <div class="eyebrow"><i data-icon="trees"></i>Region 01</div><h3><a class="region-guide" href="#region/forsaken-land" aria-label="Explore Forsaken Land">Forsaken Land</a></h3>
         <p>Broken ash groves and fallen trunks interrupt the depleted soil. Look for the straight edges of girders among the stumps and the remains of raised walkways.</p>
-        <a href="#structures/forsaken-land">Browse sites<i data-icon="arrow"></i></a>
+        <a class="browse" href="#archive/forsaken-land" aria-label="Browse sites in Forsaken Land">Browse sites<i data-icon="arrow"></i></a>
       </article>
       <article class="region sb">
-        <div class="eyebrow"><i data-icon="mountain"></i>Region 02</div><h3>Smoldering Barren</h3>
+        <div class="eyebrow"><i data-icon="mountain"></i>Region 02</div><h3><a class="region-guide" href="#region/smoldering-barren" aria-label="Explore Smoldering Barren">Smoldering Barren</a></h3>
         <p>Burnt logs and dead brush blend into the ash. Striped pillars, metal railings and pale concrete stand out even where most of a yard has collapsed.</p>
-        <a href="#structures/smoldering-barren">Browse sites<i data-icon="arrow"></i></a>
+        <a class="browse" href="#archive/smoldering-barren" aria-label="Browse sites in Smoldering Barren">Browse sites<i data-icon="arrow"></i></a>
       </article>
     </div>
   </section>
   <section class="wrap section supporting" id="systems">
     <div class="section-head"><h2>Systems</h2></div>
-    <div class="systems" id="tools"></div>
+    <div class="systems">
+      <a class="subject" href="#system/gas">
+        <img class="drawing" src="assets/machines/vent/site.webp" width="720" height="584" loading="lazy" alt="">
+        <span>Gas &amp; pollution<i data-icon="arrow"></i></span>
+      </a>
+      <a class="subject" href="#system/special">
+        <img class="drawing" src="assets/machines/engine/site.webp" width="720" height="584" loading="lazy" alt="">
+        <span>Special machines<i data-icon="arrow"></i></span>
+      </a>
+      <a class="subject" href="#system/heat">
+        <img class="drawing" src="assets/machines/furnace-card/site.webp" width="720" height="584" loading="lazy" alt="">
+        <span>Heat &amp; metallurgy<i data-icon="arrow"></i></span>
+      </a>
+      <a class="subject" href="#system/oil">
+        <img class="drawing" src="assets/machines/tower-card/site.webp" width="720" height="584" loading="lazy" alt="">
+        <span>Oil refining<i data-icon="arrow"></i></span>
+      </a>
+    </div>
+  </section>
+  <section class="wrap section supporting" id="progression">
+    <div class="section-head"><h2>Progression</h2></div>
+    <div class="journey">
+      <div class="route" role="group" aria-label="Progression milestones">
+        <button data-stage="0" aria-pressed="true">Awaken in the Bunker</button>
+        <button data-stage="1" aria-pressed="false">Scavenge the Wastes</button>
+        <button data-stage="2" aria-pressed="false">Rebuild Industry</button>
+        <button data-stage="3" aria-pressed="false">Construct the Stargate</button>
+      </div>
+      <div class="phase" id="phase" aria-live="polite"></div>
+    </div>
+  </section>
+  <section class="wrap section supporting" id="structures">
+    <div class="archive-intro" hidden>
+      <a class="next" href="#structures"><i data-icon="back"></i>Back to field guide</a>
+    </div>
+    <div class="section-head">
+      <h2><span id="library-heading">Structures</span> <small id="tally">31</small></h2>
+      <div class="filters" id="filters" role="group" aria-label="Filter structures by region"></div>
+    </div>
+    <div class="library" id="library"></div>
+    <a href="#archive" class="more" id="more">View all 31 structures<i data-icon="arrow"></i></a>
+    <p class="gallery-note" hidden>These models show the regional ruins before terrain and weathering change them. Last Lift is a proposed workshop. The guide uses its own names for the sites.</p>
+    <noscript><p>Enable JavaScript to explore the 3D archive and interactive guides.</p>
+      <a href="assets/sites/last-lift/site.webp">View the Last Lift workshop</a></noscript>
   </section>
   <section class="wrap section supporting" id="about">
     <div class="section-head"><h2>About CWI</h2></div>
@@ -86,22 +121,27 @@
       <div>
         <p class="lead">Build a working factory among the remains of the last one.</p>
         <p>Create Wasteland Industry is a Minecraft modpack built around Create. Recover parts from industrial sites, route fluids and connect machines into a production line.</p>
-        <div class="bottom-nav"><a href="#start">Getting started <i data-icon="arrow"></i></a><a href="https://discord.gg/sbJyC2qxX3" rel="noopener" target="_blank">Join Discord <i data-icon="external"></i></a></div>
+        <div class="bottom-nav">
+          <a href="#start">Getting started <i data-icon="arrow"></i></a>
+          <a href="https://discord.gg/sbJyC2qxX3" rel="noopener" target="_blank">Join Discord <i data-icon="external"></i></a>
+          <a href="https://github.com/QIUWH123/Create-Wasteland-Industry-dev" rel="noopener" target="_blank" aria-label="CWI modpack source on GitHub">GitHub <i data-icon="external"></i></a>
+        </div>
       </div>
       <div>
-        <details><summary>Which version is this guide for?</summary><p>It covers the Minecraft 1.21.1 NeoForge development build, which uses Java 21. The older Minecraft 1.20.1 Forge release has different content. Check the version on each <a href="https://www.curseforge.com/minecraft/modpacks/create-wasteland-industry" target="_blank" rel="noopener">published file</a>.</p></details>
-        <details><summary>What do the models show?</summary><p>Ten structures come from the two regional ruin pools. Starter Bunker shows the entrance only. Last Lift is a proposed workshop. Site names are guide labels. Terrain, rotation and weathering vary in a world.</p><p>These 3D illustrations use simulated lighting and simplify some moving parts, containers and water. They contain no inventories. The landscape art illustrates the setting.</p></details>
-        <details><summary>Credits and feedback</summary><p>Structures by CWI, with block designs from Minecraft, Create, Create Deco, The Factory Must Grow, Create Diesel Generators and other pack contributors. The cover and regional scenes are original renders assembled from block models. Type by the Anton, Barlow and IBM Plex projects.</p><p><a href="https://github.com/QIUWH123/Create-Wasteland-Industry-dev/issues" target="_blank" rel="noopener">Report a pack issue</a> or <a href="https://github.com/QIUWH123/cwi-industry/issues" target="_blank" rel="noopener">suggest a guide correction</a>. Include the build you used.</p></details>
+        <details><summary>What makes CWI different?</summary><p>Machines depend on what you build around them. A blast furnace needs heat and a gas supply, and you have to make room for slag as well as metal. If either output backs up, production can stop.</p></details>
+        <details><summary>What’s the world like in CWI?</summary><p>Each region has its own terrain and industrial ruins. In Forsaken Land, old mills stand among groves of ash trees and moss covers patches of stonework. In the Smoldering Barren, stretches of rail cross scorched ground and end at broken loading platforms.</p></details>
+        <details><summary>Where can I get the modpack?</summary><p>Choose a published build on <a href="https://www.curseforge.com/minecraft/modpacks/create-wasteland-industry/files" target="_blank" rel="noopener">CurseForge</a>. This guide follows the Minecraft 1.21.1 NeoForge development build, which uses Java 21. Check <a href="https://discord.gg/sbJyC2qxX3" target="_blank" rel="noopener">CWI Discord</a> for access and setup. The older 1.20.1 release runs on Forge.</p></details>
       </div>
     </div>
   </section>
+  <section id="biome" class="wrap" aria-labelledby="region-title" hidden></section>
 </main>
-<footer><div class="wrap foot"><a href="#overview" class="brand" aria-label="CWI home"><img src="assets/emblem.svg" width="31" height="31" alt="">CWI</a><span>Create Wasteland Industry</span><a href="#overview">Back to top<i data-icon="up"></i></a></div></footer>
+<footer><div class="wrap foot"><a href="#overview" class="brand" aria-label="CWI home"><img src="assets/emblem.svg" width="31" height="31" alt="">CWI</a><span>Create Wasteland Industry</span><a href="#credits">Credits</a><a href="#main">Back to top<i data-icon="up"></i></a></div></footer>
 
 <dialog id="viewer" aria-labelledby="site-title"></dialog>
 <dialog id="article" aria-labelledby="article-title"></dialog>
 <dialog id="search" aria-label="Search field guide">
-  <div class="search-line"><i data-icon="search"></i><input id="query" type="search" aria-label="Search" autocomplete="off" spellcheck="false" placeholder="Search structures, parts, systems…"><button class="icon" aria-label="Close search" data-close><i data-icon="x"></i></button></div>
+  <div class="search-line"><i data-icon="search"></i><input id="query" type="search" aria-label="Search" autocomplete="off" spellcheck="false" placeholder="Search biomes, machines, ruins…"><button class="icon" aria-label="Close search" data-close><i data-icon="x"></i></button></div>
   <div class="results" id="matches"></div>
   <div class="search-help"><span>↑ ↓ &nbsp;Navigate</span><span>Enter &nbsp;Open</span><span>Esc &nbsp;Close</span></div>
 </dialog>

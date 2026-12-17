@@ -1,16 +1,12 @@
+const media=path=>globalThis.guideAssets?.[path]||path;
 // The site names are editorial labels. Sizes are X × Y × Z, not world coordinates.
-const regions = ['All sites','Forsaken Land','Smoldering Barren','Spawn'];
+const regions = ['All sites','Forsaken Land','Smoldering Barren'];
 const sites = [
   {id:'last-lift',name:'Last Lift',region:1,kind:'Workshop',size:[15,11,13],blocks:551,ang:-30,tilt:23,cut:4,proposal:true,
    intro:'Crews once hauled worn shafts through the striped bay. The machine is gone, but its hoist still hangs above the empty bed.',
    route:'Enter between the two warning signs. Look past the chain to the west wall, where a lantern picks out the teeth of two steel gears. The aisle continues past the collapsed parts store.',
    find:'Lift the roof with Cutaway to trace the path between the doors. The last few sections of pipe still follow the brickwork.',
    features:['Steel cogwheels','Shafts','Steel pipes']},
-  {id:'bunker',name:'Starter Bunker',region:3,kind:'Shelter',size:[9,8,9],blocks:376,ang:-32,tilt:24,cut:3,
-   intro:'The concrete entrance marks the way back underground. A band of weathered iron wraps the walls beneath a stepped roof.',
-   route:'Look for the warm metal surround on the open face. Walk around the structure once before heading out. From behind, only the exposed rebar and roofline break up the concrete.',
-   find:'This model shows the top eight layers of the entrance. The full bunker spans 71 × 63 × 46 blocks. The rooms below are yours to discover.',
-   features:['Reinforced concrete','Steel truss','Weathered iron']},
   {id:'railhead',name:'Cinder Railhead',region:2,kind:'Rail siding',size:[13,6,13],blocks:378,ang:-40,tilt:25,cut:3,
    intro:'A short pair of rails climbs onto a steel platform. The marked iron pillars at its edge were meant to be seen through drifting ash.',
    route:'Approach from the rails and follow them uphill. Turn the model to look behind the striped pillars. From this side you can see how little of the loading platform still has a floor.',
@@ -34,7 +30,7 @@ const sites = [
   {id:'basin',name:'Flooded Works',region:1,kind:'Machine foundation',size:[19,6,17],blocks:595,ang:-30,tilt:29,cut:3,
    intro:'Water has collected inside the old machine bed. Heavy casing and furnace reinforcement still hold the edges of the broken floor together.',
    route:'Use the iron plate floor as your starting point. Look across the water toward the remains of the elevated walkway. The open side gives a clearer view of the girders below.',
-   find:'Check the difference in height between the water and the catwalk. This preview freezes the water at a representative level. It can flow differently in a world.',
+   find:'Check the difference in height between the water and the catwalk. Follow the water beneath the walkway. The surrounding terrain can change where it flows in a world.',
    features:['Oil barrels','Steel pipes','Shafts']},
   {id:'scrapyard',name:'Slag Court',region:2,kind:'Scrap yard',size:[14,5,17],blocks:355,ang:-37,tilt:28,cut:3,
    intro:'Bent railings and the white edges of cinder blocks outline an old scrap sorting yard. Charred timber lies across its brick floor.',
@@ -60,24 +56,48 @@ const sites = [
    intro:'Four oil barrels, one striped corner and a broken length of railing make up this little roadside stop.',
    route:'Stand on the open side to see how the containers sit against the frame. There is no interior. A single circuit covers the whole site.',
    find:'Compare the footprint with Ashfall Foundry. A single hazard stripe does the work of a landmark on a site only six blocks wide.',
-   features:['Oil barrels','Shafts','Steel frame']}
+   features:['Oil barrels','Shafts','Steel frame']},
+  {"id": "plateyard", "name": "Plate Yard", "region": 1, "kind": "Repair pad", "size": [9, 3, 10], "blocks": 87, "ang": -37, "tilt": 30, "cut": 2, "intro": "Steel plates show through the soil where a small work floor once stood.", "route": "Start at the exposed rebar. Walk the uneven rim until the paving changes from steel to iron.", "find": "Use the overhead view to pick out the isolated patches of plating. A barrel and a loose stack of pipes break up the pattern.", "features": ["Steel pipes", "Iron plating", "Scrap"]},
+  {"id": "frame", "name": "Frame Footing", "region": 1, "kind": "Steel support", "size": [4, 4, 4], "blocks": 20, "ang": 32, "tilt": 25, "cut": 2, "intro": "A few steel frames still bridge a row of pale stone blocks.", "route": "Look for the diagonal braces and the bundle of shafts beside the brickwork.", "find": "Rotate toward the open sides of the frames. The gaps reveal how little of the original support survives.", "features": ["Steel frame", "Shafts", "Rebar"]},
+  {"id": "cement", "name": "Cement Pier", "region": 1, "kind": "Girder support", "size": [4, 4, 4], "blocks": 27, "ang": -43, "tilt": 28, "cut": 2, "intro": "A short steel upright rises from the edge of a solid cement pier.", "route": "Approach from the rusty rebar. Turn toward the taller girder and check the top of the pier.", "find": "The pile of shafts is easy to miss from ground level. Switch to Overhead to see it against the cement.", "features": ["Shafts", "Weathered girder", "Cement"]},
+  {"id": "pinion", "name": "Stranded Pinion", "region": 1, "kind": "Drive remnant", "size": [4, 4, 4], "blocks": 14, "ang": -36, "tilt": 26, "cut": 2, "intro": "A lone steel cogwheel sits against a broken course of slag brick.", "route": "Walk around the petrified timber until you can see the full face of the wheel.", "find": "Look above the wheel for the rusted ends of the rebar. Only a few slabs remain in line with the drive.", "features": ["Steel cogwheel", "Slag bricks", "Petrified timber"]},
+  {"id": "oil-stand", "name": "Oil Stand", "region": 1, "kind": "Fuel station", "size": [4, 4, 4], "blocks": 18, "ang": 39, "tilt": 27, "cut": 2, "intro": "A red oil barrel marks a gap between steel bars and a weathered beam.", "route": "Follow the girder down to the edge of the steel plates. Check both sides of the barrel.", "find": "From above, compare the round end of the shaft pile with the square frame beside it.", "features": ["Oil barrel", "Shafts", "Steel bars"]},
+  {"id": "handwheel", "name": "Handwheel Station", "region": 1, "kind": "Control stand", "size": [6, 4, 6], "blocks": 55, "ang": -142, "tilt": 29, "cut": 2, "intro": "An oversized crank wheel survives under a frame of weathered metal.", "route": "Circle the beam until the spokes come into view. Look for a faded warning symbol among the casings.", "find": "Trace the axle past the handwheel. Loose shafts and steel pipes lie close to the broken machinery.", "features": ["Large crank wheel", "Steel pipes", "Shafts"]},
+  {"id": "stockpile", "name": "Shaft Cache", "region": 1, "kind": "Storage pad", "size": [6, 3, 6], "blocks": 44, "ang": 32, "tilt": 31, "cut": 2, "intro": "A large bundle of shafts rests among cracked masonry and scrap.", "route": "Start at the light concrete corner. Check the recess behind the exposed reinforcing bars.", "find": "Lower the layer slider to see the edge of the old slab floor. A patch of suspicious soil lies inside the footprint.", "features": ["Shafts", "Scrap", "Concrete"]},
+  {"id": "alloy-shed", "name": "Alloy Shed", "region": 1, "kind": "Storehouse", "size": [6, 4, 6], "blocks": 52, "ang": -35, "tilt": 25, "cut": 2, "intro": "Light industrial casings and dark iron frames outline a small storage shed.", "route": "Follow the bright panels around the corner toward the broken timber.", "find": "A wooden basket survives among the frames. Look through the cross braces to spot the scrap beside the old casings.", "features": ["Aluminum casings", "Wooden basket", "Cast iron frames"]},
+  {"id": "gear-train", "name": "Gear Train", "region": 1, "kind": "Drive assembly", "size": [6, 4, 6], "blocks": 39, "ang": 39, "tilt": 29, "cut": 2, "intro": "Two large steel cogwheels dominate a machine bed barely six blocks across.", "route": "Turn the model to see one wheel edge-on and the face of the other. Look for a smaller gear in between.", "find": "The remaining shafts lie in piles. Follow the wheel hubs to work out where a drive might have run.", "features": ["Steel cogwheels", "Shafts", "Steel pipe"]},
+  {"id": "two-drums", "name": "Twin Barrel Yard", "region": 1, "kind": "Storage yard", "size": [8, 4, 8], "blocks": 96, "ang": -41, "tilt": 28, "cut": 2, "intro": "Two barrels sit between cast iron braces and pale industrial panels.", "route": "Find the short catwalk stairs and follow the row of frames toward the drums.", "find": "Overhead, the old storage area is still legible in the strips of plating and concrete between the casings.", "features": ["Barrels", "Iron frames", "Catwalk stairs"]},
+  {"id": "manifold", "name": "Pipe Trench", "region": 1, "kind": "Service trench", "size": [9, 3, 9], "blocks": 117, "ang": 33, "tilt": 32, "cut": 2, "intro": "A steel pipeline follows a sunken strip of furnace reinforcement.", "route": "Approach along the gravel edge and look down between the two heavy strips of metal.", "find": "Follow the line through its bends. Check the low ground for two shaft piles and disturbed soil.", "features": ["Steel pipes", "Shafts", "Furnace reinforcement"]},
+  {"id": "timber", "name": "Timber Bay", "region": 1, "kind": "Loading bay", "size": [6, 4, 6], "blocks": 75, "ang": -31, "tilt": 27, "cut": 2, "intro": "Petrified logs and low iron eaves surround what remains of a loading floor.", "route": "Walk around the exposed timbers to see the chest tucked against the darker metal.", "find": "Look across the slab edges for the ends of two small shaft piles. The broken logs have darker end grain.", "features": ["Shafts", "Iron eaves", "Petrified timber"]},
+  {"id": "kiln", "name": "Cinder Mill", "region": 2, "kind": "Processing yard", "size": [18, 5, 13], "blocks": 390, "ang": -41, "tilt": 28, "cut": 3, "intro": "A wide bed of slag brick spreads out under burnt logs and the remnants of a steel frame.", "route": "Use the blue masonry as a starting point. Follow the raised plates to the remaining machinery.", "find": "Look for a basin and two sizes of steel cogwheel. The gaps between the frames suggest where the drive line crossed the yard.", "features": ["Steel cogwheels", "Basin", "Iron plates"]},
+  {"id": "drive", "name": "Pale Drive", "region": 2, "kind": "Drive support", "size": [4, 4, 4], "blocks": 22, "ang": 38, "tilt": 28, "cut": 2, "intro": "A large steel cogwheel rises beside a block of pale concrete.", "route": "Walk around the concrete side until the wheel comes into view between the steel frames.", "find": "Look at the center of the wheel. The hub shows the height of the missing shaft above the brickwork.", "features": ["Steel cogwheel", "Steel frames", "Concrete"]},
+  {"id": "char", "name": "Charred Rack", "region": 2, "kind": "Storage rack", "size": [4, 3, 4], "blocks": 18, "ang": -35, "tilt": 28, "cut": 1, "intro": "A small basket and a piece of steel scaffolding flank a cluster of burnt logs.", "route": "Approach from the timber side and look past the blackened ends toward the basket.", "find": "A short stack of steel pipes is still visible among the logs. Turn the rack to separate the two materials.", "features": ["Steel pipes", "Sticky basket", "Steel scaffolding"]},
+  {"id": "cinders", "name": "Cinder Footing", "region": 2, "kind": "Brick footing", "size": [4, 3, 4], "blocks": 15, "ang": 35, "tilt": 27, "cut": 1, "intro": "Pale cinder blocks cap a cluster of dark bricks and burnt wood.", "route": "Follow the staggered brick steps around to the exposed rebar.", "find": "Compare the timber ends. Both burnt and petrified logs survive in this small fragment.", "features": ["Cinder blocks", "Petrified timber", "Rebar"]},
+  {"id": "scaffold", "name": "Scaffold End", "region": 2, "kind": "Maintenance step", "size": [4, 3, 4], "blocks": 16, "ang": -34, "tilt": 27, "cut": 1, "intro": "One steel step still stands above a broken run of slag brick.", "route": "Approach from the low slabs and look through the top of the scaffolding.", "find": "A small bundle of shafts rests on the step. Look below the frame for the darker patch of scrap.", "features": ["Shafts", "Steel scaffolding", "Scrap"]},
+  {"id": "switch", "name": "Broken Incline", "region": 2, "kind": "Rail bed", "size": [6, 3, 6], "blocks": 70, "ang": 39, "tilt": 33, "cut": 2, "intro": "Two short runs of rail climb over a bed of charred logs.", "route": "Stand at the foot of the slope and trace the rails up to the last intact sleeper.", "find": "Turn to the side to see how the timber props up the incline. A small shaft pile survives near the crest.", "features": ["Rails", "Burnt logs", "Shafts"]},
+  {"id": "canisters", "name": "Canister Rack", "region": 2, "kind": "Supply rack", "size": [7, 4, 7], "blocks": 76, "ang": -36, "tilt": 28, "cut": 2, "intro": "Two canisters remain among a knot of steel frames and torn machinery casings.", "route": "Walk the exposed edge of the iron plates and look behind the tallest stack of frames.", "find": "The bundles here contain both shafts and pipes. Compare their open ends before counting the parts.", "features": ["Canisters", "Shafts", "Steel pipes"]},
+  {"id": "washhouse", "name": "Ash Washhouse", "region": 2, "kind": "Basin platform", "size": [9, 5, 9], "blocks": 119, "ang": 37, "tilt": 30, "cut": 2, "intro": "Pale concrete and a few blue tiles mark the corners of an open processing floor.", "route": "Find the highest concrete block and follow the rebar down to the basin and the basket.", "find": "In the top view, trace the broken floor from the canister back to the ash-covered edge. Look for patches of disturbed ash.", "features": ["Basin", "Canister", "Shafts"]}
 ];
 
 const systems = [
-  {id:'salvage',part:'shafts',title:'Salvage',text:'Compare shaft and pipe piles before you dismantle a yard.',related:['ironworks','foundry']},
-  {id:'machines',part:'mill',title:'Machine recipes',text:'Check the parts and crafting layout for five early machines.',related:['mill','scrapyard']},
-  {id:'assembly',part:'gear',title:'Lockbox assembly',text:'Trace the two pressing cycles that can open a recovered lockbox.',related:['depot','basin']},
-  {id:'gas',part:'pipes',title:'Gas movement',text:'Compare how three gases move and disperse in the pack.',related:['pipeworks','foundry']}
-];
-const recipes = [
-  ['Millstone',' A  B  C ',['Cogwheel','Any planks','Block of andesite alloy'],'The cogwheel sits above the planks. The bottom ingredient is a full block of alloy.'],
-  ['Basin','   A AAAA',['Andesite alloy ingot'],'Place five ingots in a U shape, leaving the middle of the upper row empty.'],
-  ['Depot','    A  B ',['Andesite alloy sheet','Andesite casing'],'Place the sheet directly above the casing. Leave the other slots free.'],
-  ['Andesite machine','ECEDADEBE',['Andesite bearing','Andesite casing','Large cogwheel','Cogwheel','Shaft'],'Put a shaft in each corner. The bearing sits between the two small cogwheels.'],
-  ['Mechanical press',' A  B  C ',['Piston extension pole','Andesite machine','Block of iron'],'Make the andesite machine first, then place the pole above it and a full block of iron below.']
+  {id:'salvage',part:'shafts',title:'Salvage',text:'Compare shaft and pipe piles before you dismantle a yard.'},
+  {id:'assembly',part:'gear',title:'Lockbox assembly',text:'Trace the two pressing cycles that can open a recovered lockbox.'},
+  {id:'gas',part:'pipes',title:'Gas & pollution',text:'Steam, carbon dioxide, ammonia, chlorine, open basin, basin with lid, steel tank, steel pipes, oxygen displacement, containment, gas filtration, ocular shielding and repeated leaks.'},
+  {id:'special',part:'gear',title:'Special machines',text:'Lava extractor, Stirling engine, mixing vessel and incubator.'},
+  {id:'heat',part:'mill',title:'Heat & metallurgy',text:'Steel, blast furnace, superheat, reinforcement, heating and slag.'},
+  {id:'oil',part:'pipes',title:'Oil refining',text:'Crude oil, TFMG distillation tower, residual oil, wax oil, diesel, kerosene and naphtha.'}
 ];
 const gases=[
-  ['Steam',120,'Rises','Steam clears quickly. Look above the outlet for the rising cloud.'],
-  ['Carbon dioxide',1200,'Sinks','Carbon dioxide tends to settle low and lasts longer than steam. In-game exposure can cause weakness and slowness.'],
-  ['Ammonia',400,'Rises','Ammonia drifts upward, with a longer dispersal time than steam. Exposure in the game can cause blindness and damage.']
+  {id:'steam',name:'Steam',formula:'H₂O',life:120,buoyancy:1-18.015/28.965,spread:.4,tint:'#f8f8f8',
+   route:'Watch the space above the rim. Steam reaches overhead walkways and disperses quickly.',
+   effect:'A dense steam cloud can displace oxygen. Gas Filtration cannot restore the oxygen a player loses.'},
+  {id:'carbon_dioxide',name:'Carbon dioxide',formula:'CO₂',life:1200,buoyancy:1-44.009/28.965,spread:.25,tint:'#525252',
+   route:'Look below the rim and along the floor. Gas can settle in a maintenance pit long after the line stops.',
+   effect:'Carbon dioxide can cause Weakness and Slowness. Its inhalation effects bypass Gas Filtration.'},
+  {id:'ammonia',name:'Ammonia',formula:'NH₃',life:400,buoyancy:1-17.031/28.965,spread:.25,tint:'#ffe5c0',
+   route:'Check above the basin before climbing to the next floor. Ammonia lingers longer than steam.',
+   effect:'Ammonia can damage the player and cause Blindness. Gas Filtration and Ocular Shielding protect different routes of exposure.'},
+  {id:'chlorine',name:'Chlorine',formula:'Cl₂',life:800,buoyancy:-1,spread:.25,tint:'#e8ff40',
+   route:'Follow the gas as it spills over the edge. The strongest downward drift in this set carries it toward low work areas.',
+   effect:'Chlorine can damage the player before Blindness sets in. Gas Filtration covers inhalation and Ocular Shielding covers the eyes.'}
 ];
