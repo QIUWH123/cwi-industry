@@ -163,10 +163,17 @@ dialog::backdrop{background:#08090ad9;backdrop-filter:blur(6px)}
 .flex-view{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(340px,1fr);height:min(740px,calc(90dvh - 125px));min-height:420px}
 .inspect{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--rule)}
 .stage{flex:1;min-height:0;overflow:hidden;position:relative}
+.model-viewport{position:absolute;inset:0;container-type:size}
 #orbit,#poster{width:100%;height:100%;position:absolute;top:0;left:0;object-fit:contain}
 #orbit{cursor:grab;touch-action:none;outline-offset:-3px;filter:drop-shadow(0 12px 9px #0b0c0d40)}
 #orbit:active{cursor:grabbing}
 #poster{padding:4%;pointer-events:none}
+@supports (width:1cqw){
+  .stage:not(.detail) .model-viewport #poster{
+    left:50%;top:50%;padding:0;width:var(--span);height:auto;
+    transform:translate(var(--anchor));filter:drop-shadow(0 12px 9px #0b0c0d40)
+  }
+}
 .stage.detail #poster{padding:0;background-color:#e7e4df}
 .gauge,.lens{position:absolute;bottom:15px;display:flex;align-items:center;border-radius:2px;color:#dfdfdf;background:#161819cc;border:1px solid #686b6c80}
 .gauge{left:16px;line-height:30px;letter-spacing:.03em;padding-inline:10px;pointer-events:none}
@@ -364,7 +371,7 @@ dd{font:500 18px var(--mono);margin-top:5px}
   .gauge{left:10px;bottom:10px;font-size:10px;line-height:28px;padding-inline:7px}
   .lens{right:10px;bottom:10px}
   .stage{height:clamp(282px,42dvh,450px)}
-  #orbit{height:calc(100% - 38px);top:8px}
+  .stage:not(.detail) .model-viewport{inset:8px 0 30px}
   .instruments{padding:10px 14px 13px}
   .angles{flex-wrap:wrap;gap:2px;display:grid;grid-template-columns:repeat(3,1fr)}
   .angles button{font-size:14px;padding:9px 4px}
