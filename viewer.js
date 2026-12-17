@@ -268,6 +268,7 @@ const SiteModel = (() => {
   async function open(canvas,site,signal,onView,previousView) {
     const root=(site.machine?'assets/machines/':'assets/sites/')+site.id+'/';
     const kit=site.machine&&site.id==='furnace-33';
+    const minLayer=site.minLayer??1;
     const images=[];
     let unlit=!!previousView?.unlit;
     function texture(raw){
@@ -288,7 +289,7 @@ const SiteModel = (() => {
       !kit&&(site.machine||site.id==='basin')?load('live.json'):null,texture(unlit)]);
     signal.throwIfAborted();
     const gl=canvas.getContext('webgl',{alpha:true,antialias:true,powerPreference:'low-power'});
-    let options={working:true,rpm:64,...site.options},renderer,motion,frames,levels,layers,illuminate;
+    let options={working:true,rpm:64,...site.options},renderer,motion,frames,reference,levels,layers,illuminate;
     let frame=0,timer=0,yaw,pitch,zoom,layer,panX,panY,view,rebuild=false;
     function setup(){
       const model=kit?Workshop.furnace(data,options):readModel(data);
@@ -296,7 +297,12 @@ const SiteModel = (() => {
       ({levels,layers,illuminate}=model);
       layer=whole?levels:Math.min(layer,levels);
       motion=Workshop.animate(model,model.live||live||{});
-      frames=[];
+      // Keep the camera on the completed furnace footprint as individual
+      // posts are added. The actual assembly still drives drawing and lighting.
+      if(!reference){
+        reference=kit?Workshop.furnace(data,{...options,armor:Workshop.maxArmor(options.height)}):{verts:motion.base,layers};
+        frames=[];
+      }
       if(renderer)renderer.geometry(motion.verts);
       else renderer=gl?gpu(gl,motion.verts,img):raster(canvas,motion.verts,img);
       rebuild=false;
@@ -310,7 +316,11 @@ const SiteModel = (() => {
       return unlit;
     }
     function simulation(next){
-      if(kit&&['working','heater','armor','height'].some(k=>next[k]!==options[k]))rebuild=true;
+      if(kit){
+        const changed=k=>k in next&&next[k]!==options[k];
+        if(changed('height')||changed('heater'))reference=null;
+        if(!reference||changed('working')||changed('armor'))rebuild=true;
+      }
       options={...options,...next};redraw();
     }
     const pointers=new Map();
@@ -333,7 +343,7 @@ const SiteModel = (() => {
       const count=layers[layer-1];
       const changes=motion.refresh(time||0,layer,options,illuminate(layer),R,U,F);
       const plume=kit&&layer===levels?options.height+3.4:0;
-      const {C,horizontal,radius}=frames[layer]??=framing(motion.base,count,plume,site.machine&&site.id);
+      const {C,horizontal,radius}=frames[layer]??=framing(reference.verts,reference.layers[layer-1],plume,site.machine&&site.id);
       const fit=zoom*Math.min(w*.91/horizontal,h*(site.machine ? .86 : .94)/radius);
       renderer.draw(W,H,{C,R:R.map(v=>v*fit/w),U:U.map(v=>v*fit/h),F,T:[panX,panY],count,...changes});
       onView({yaw:((yaw%360)+360)%360,pitch,layer,levels,zoom,panX,panY,view,spinning,unlit});
@@ -353,7 +363,7 @@ const SiteModel = (() => {
       view=id;
       yaw=id==='plan'?0:site.ang;
       pitch=id==='plan'?90:id==='cut'?52:site.tilt;
-      layer=id==='cut'?Math.max(1,Math.min(levels-1,site.cut)):levels;
+      layer=id==='cut'?Math.max(minLayer,Math.min(levels-1,site.cut)):levels;
       panX=panY=0;zoom=1;redraw();
     }
     function rotate(dx,dy){
@@ -371,7 +381,7 @@ const SiteModel = (() => {
       if(zoom<=1)panX=panY=0;
       redraw();
     }
-    function slice(n){layer=clamp(n,1,levels);view=layer===levels?'orbit':'cut';redraw()}
+    function slice(n){layer=clamp(n,minLayer,levels);view=layer===levels?'orbit':'cut';redraw()}
     const listen=(type,fn)=>canvas.addEventListener(type,fn,{signal,passive:false});
     listen('pointerdown',e=>{
       if(e.button!==0&&e.button!==2)return;

@@ -670,7 +670,7 @@ dd{font:500 18px var(--mono);margin-top:5px}
 .thermometer i{display:block;height:100%;background:linear-gradient(90deg,#a4652c,#efae49)}
 .thermometer:after{position:absolute;content:"";height:13px;width:2px;left:79.1667%;top:-3px;background:#f5e6c9}
 #furnace-summary{margin-top:3px;padding:14px 17px}
-#furnace-summary small{font-size:15px}
+#furnace-summary small{font-size:15px;min-height:2lh}
 @media (max-width:980px){
   .tuning label,.running button{font-size:15px}
   .tuning output{font-size:13px}

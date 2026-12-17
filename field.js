@@ -544,6 +544,8 @@ function equipmentViewer(){
     dispose?.abort();
     const own=dispose=new AbortController(),signal=own.signal;
     const [ang,tilt,title,caption]=equipment[id.split('-')[0]];
+    const minLayer=machineFamily(id)==='tower'?2:1;
+    slider.min=minLayer;
     still.src=machinePoster(id);still.alt=title;
     canvas.setAttribute('aria-label',title+'. Arrow keys rotate, plus and minus zoom, Home resets.');
     $('machine-caption').textContent=caption;
@@ -563,7 +565,7 @@ function equipmentViewer(){
     if(!pose)poster();
     frame.setAttribute('aria-busy','true');frame.inert=true;
     canvas.addEventListener('webglcontextlost',fallback,{signal});
-    SiteModel.open(canvas,{machine:true,id,ang,tilt,options},signal,state=>{
+    SiteModel.open(canvas,{machine:true,id,ang,tilt,options,minLayer},signal,state=>{
       if(signal.aborted)return;
       if(frame.inert){
         frame.removeAttribute('aria-busy');frame.inert=false;
