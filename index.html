@@ -25,6 +25,8 @@
 <script defer src="guide.js"></script>
 <script defer src="kinetics.js"></script>
 <script defer src="viewer.js"></script>
+<script defer src="zh-cn.js"></script>
+<script defer src="language.js"></script>
 <script defer src="field.js"></script>
 </head>
 <body>
@@ -42,6 +44,14 @@
     </nav>
     <div class="actions">
       <button class="search-key" aria-label="Search the field guide" data-search><i data-icon="search"></i><span>Search</span><kbd>/</kbd></button>
+      <div class="languages">
+<button id="switcher" aria-expanded="false" aria-controls="options" aria-label="Language">
+<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9.7"/><ellipse cx="12" cy="12" rx="4.3" ry="9.7"/><path d="M2.5 12h19"/></svg>
+<span>EN</span><i data-icon="more"></i></button>
+<div id="options" hidden role="group" aria-label="Language">
+<button lang="en" data-code="en" aria-pressed="true">English<i data-icon="check"></i></button>
+<button lang="zh-Hans" data-code="zh-Hans" aria-pressed="false">简体中文<i data-icon="check"></i></button>
+</div></div>
       <a class="external" href="https://www.curseforge.com/minecraft/modpacks/create-wasteland-industry" target="_blank" rel="noopener">CurseForge <i data-icon="external"></i></a>
       <button id="menu" aria-label="Show navigation" aria-expanded="false" aria-controls="navigation"><i data-icon="menu"></i></button>
     </div>
@@ -150,7 +160,7 @@
 <dialog id="viewer" aria-labelledby="site-title"></dialog>
 <dialog id="article" aria-labelledby="article-title"></dialog>
 <dialog id="search" aria-label="Search field guide">
-  <div class="search-line"><i data-icon="search"></i><input id="query" type="search" aria-label="Search" autocomplete="off" spellcheck="false" placeholder="Search biomes, machines, ruins…"><button class="icon" aria-label="Close search" data-close><i data-icon="x"></i></button></div>
+  <div class="search-line"><i data-icon="search"></i><input id="query" type="search" aria-label="Search" autocomplete="off" spellcheck="false" placeholder="Search biomes, machines, ruins…"><button class="language-toggle" type="button" lang="zh-Hans">中文</button><button class="icon" aria-label="Close search" data-close><i data-icon="x"></i></button></div>
   <div class="results" id="matches"></div>
   <div class="search-help"><span>↑ ↓ &nbsp;Navigate</span><span>Enter &nbsp;Open</span><span>Esc &nbsp;Close</span></div>
 </dialog>
