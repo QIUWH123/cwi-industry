@@ -1,5 +1,5 @@
-// Search both languages from the same bookmark list, regardless of display language.
-function guideSearchIndex(rows,translate,sites,milestones,areas){
+// Search all languages from the same bookmark list, regardless of display language.
+function guideSearchIndex(rows,languages,{sites,milestones,regionGuides:areas,equipment,gases}){
   const terms={
     '#start':'安装 下载 版本 启动器 新世界 单人游戏 开发版',
     '#system/gas':'蒸汽 水蒸气 二氧化碳 氨气 氯气 工作盆 顶盖 钢储液罐 钢管 钢流体管 缺氧 泄漏 密封 气体过滤 眼部防护 扩散 H₂O CO₂ NH₃ Cl₂ H2O CO2 NH3 Cl2',
@@ -15,13 +15,30 @@ function guideSearchIndex(rows,translate,sites,milestones,areas){
     '#region/forsaken-land':'生物群系 区域 灰烬树林 荒地',
     '#region/smoldering-barren':'生物群系 区域 焦土 烧焦的原木'
   };
-  sites.forEach(s=>terms['#site/'+s.id]=[s.kind,...s.features,s.intro,s.route,s.find].map(translate).join(' '));
-  milestones.forEach(([title,body],i)=>terms['#progression/'+(i+1)]=translate(title)+' '+translate(body));
-  areas.slice(1).forEach((area,i)=>terms['#region/'+slugs[i+1]]+=' '+translate(area.terrain));
-  return rows.map(([a,b,path,extra])=>[a,b,extra,translate(a),translate(b),translate(extra),terms[path]].join(' ').toLowerCase());
+  const add=(path,...words)=>terms[path]=[terms[path],...words].join(' ');
+  for(const translate of languages.values()){
+    sites.forEach(s=>add('#site/'+s.id,...[s.kind,...s.features,s.intro,s.route,s.find].map(translate)));
+    milestones.forEach(([title,body],i)=>add('#progression/'+(i+1),translate(title),translate(body)));
+    areas.slice(1).forEach((area,i)=>add('#region/'+slugs[i+1],translate(area.terrain)));
+    add('#about',translate('Create Wasteland Industry'));
+    add('#system/gas',...gases.map(g=>translate(g.name)),...gasSources.map(k=>translate(equipment[k][2])));
+    add('#system/heat',translate('Blast furnace'),translate('Reinforcement'),translate('Heater'));
+    add('#system/oil',translate('Distillation tower'));
+    add('#system/special/0',translate('Pump count'));
+    add('#start',translate('Create New World'),translate('Choose your build'));
+    for(const [a,b,path] of rows)add(path,translate(a),translate(b));
+  }
+  add('#system/oil','Rohöl Erdöl pétrole brut petróleo crudo');
+  add('#start','installieren herunterladen installer télécharger instalar descargar');
+  return rows.map(([, ,path,extra])=>searchText(terms[path]+' '+extra));
+}
+function searchText(text){
+  return text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('ß','ss');
 }
 
-function startGuideLanguage(translate,menu){
+function startGuideLanguage(languages,menu){
+  const short={en:'EN','zh-Hans':'中文',de:'DE',fr:'FR',es:'ES'};
+  let translate=languages.get('en');
   const root=document.documentElement;
   const key='cwi.guide.language',mobile=matchMedia('(max-width:780px)');
   const trigger=document.getElementById('switcher'),panel=document.getElementById('options');
@@ -60,26 +77,31 @@ function startGuideLanguage(translate,menu){
       else for(const node of r.addedNodes)if(node.isConnected)scan(node);
     }
   });
-  function paintToggle(button){
-    const zh=language==='zh-Hans';
-    button.textContent=zh?'EN':'中文';
-    button.lang=zh?'en':'zh-Hans';
-    button.title=zh?'Switch to English':'切换到简体中文';
-    button.setAttribute('aria-label',button.title);
+  function paintToggle(label){
+    const picker=label.querySelector('select');
+    if(!picker.options.length){
+      for(const item of options){
+        const option=new Option(item.textContent,item.dataset.code);
+        option.lang=item.lang;
+        picker.add(option);
+      }
+      picker.onchange=()=>select(picker.value);
+    }
+    picker.value=language;
+    picker.setAttribute('aria-label',translate('Language'));
+    label.querySelector('span').textContent=short[language];
   }
   function apply(code){
     updates.disconnect();
     language=code;
-    const zh=code==='zh-Hans';
+    translate=languages.get(code);
     root.lang=code;
-    const pack='Create Wasteland Industry';
-    document.getElementById('hero-title').setAttribute('aria-label',zh?translate(pack):pack);
-    trigger.querySelector('span').textContent=zh?'中文':'EN';
-    for(const item of [trigger,panel])item.setAttribute('aria-label',zh?'语言':'Language');
+    trigger.querySelector('span').textContent=short[code];
+    for(const item of [trigger,panel])item.setAttribute('aria-label',translate('Language'));
     options.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.code===code)));
     document.querySelectorAll('.language-toggle').forEach(paintToggle);
     scan(document.body);scan(document.querySelector('title'));
-    if(zh){
+    if(language!=='en'){
       updates.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:fields});
       updates.observe(document.querySelector('title'),{childList:true});
     }else source=new WeakMap();
@@ -103,21 +125,21 @@ function startGuideLanguage(translate,menu){
   trigger.onclick=()=>panel.hidden?show():close();
   trigger.onkeydown=e=>{
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){
-      e.preventDefault();show();options[e.key==='ArrowDown'?0:1].focus();
+      e.preventDefault();show();options[e.key==='ArrowDown'?0:options.length-1].focus();
     }
   };
   panel.onkeydown=e=>{
-    if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();options[1-options.indexOf(e.target)]?.focus()}
+    if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+    e.preventDefault();
+    const next=options.indexOf(e.target)+(e.key==='ArrowDown'?1:-1);
+    options[(next+options.length)%options.length].focus();
   };
   panel.onclick=e=>{
     const item=e.target.closest('[data-code]');if(!item)return;
     select(item.dataset.code);close();menu(false);
     (mobile.matches?document.getElementById('menu'):trigger).focus({preventScroll:true});
   };
-  document.addEventListener('click',e=>{
-    if(!dock.contains(e.target))close();
-    if(e.target.closest('.language-toggle'))select(language==='en'?'zh-Hans':'en');
-  });
+  document.addEventListener('click',e=>{if(!dock.contains(e.target))close()});
   document.addEventListener('focusin',e=>{if(!dock.contains(e.target))close()});
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&!panel.hidden&&!mobile.matches){close();trigger.focus()}
@@ -125,8 +147,10 @@ function startGuideLanguage(translate,menu){
   let saved;
   try{saved=localStorage.getItem(key)}catch{}
   place();mobile.addEventListener('change',place);
-  const detected=/^zh(?:$|-(?:hans|cn|sg)(?:-|$))/i.test(navigator.language)?'zh-Hans':'en';
-  apply(['en','zh-Hans'].includes(saved)?saved:detected);
-  // Dialogs are created on demand, including when a shared URL opens one directly.
+  const detected=(navigator.languages?.length?navigator.languages:[navigator.language]).map(tag=>{
+    if(/^zh(?:$|-(?:hans|cn|sg)(?:-|$))/i.test(tag))return 'zh-Hans';
+    return tag.split('-')[0].toLowerCase();
+  }).find(code=>languages.has(code));
+  apply(languages.has(saved)?saved:detected||'en');
   return paintToggle;
 }

@@ -27,7 +27,7 @@ function icon(name){
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
 const slugs=['','forsaken-land','smoldering-barren'];
 const $v=$('viewer'),$a=$('article'),$s=$('search');
-const closeBtn='<button class="language-toggle" type="button" lang="zh-Hans">中文</button><button class="icon close" data-close aria-label="Close">'+icon('x')+'</button>';
+const closeBtn='<label class="language-toggle"><span aria-hidden="true"></span><select></select></label><button class="icon close" data-close aria-label="Close">'+icon('x')+'</button>';
 let filter=0,archive=false,activeRegion=0,lastFocus=null,current=null,dispose=null,returnHash='';
 // Native lazy loading can start several screens of large lossless stills at
 // once. Load each card as it approaches the viewport, including after filtering.
@@ -838,7 +838,7 @@ const findList=[
 ];
 let selected=0;
 function results(){
-  const terms=$('query').value.trim().toLowerCase().split(/\s+/);
+  const terms=searchText($('query').value.trim()).split(/\s+/);
   const found=findList.filter((row,i)=>terms.every(t=>searchIndex[i].includes(t)));
   $('matches').innerHTML=found.map(([name,kind,href])=>`<a href="${href}"><div>${name}<small>${kind}</small></div>${icon('external')}</a>`).join('')||
     '<p>No matches. Try “steel”, “mill” or “steam”.</p>';
@@ -847,7 +847,7 @@ function results(){
 }
 function search(){
   if(current||$s.open)return;
-  menu(false);$('query').value='';results();$s.showModal();$('query').focus();
+  menu(false);searchIndex??=guideSearchIndex(findList,languages,guideData);$('query').value='';results();$s.showModal();$('query').focus();
 }
 document.querySelector('[data-search]').onclick=search;
 $('query').oninput=results;
@@ -889,9 +889,11 @@ function route(jump=false){
   }else if(jump||area==='archive'||area==='region')window.scrollTo(0,0);
   setNav();
 }
-const chinese=chineseGuide({sites,regions,regionGuides,milestones,equipment,gases});
-const searchIndex=guideSearchIndex(findList,chinese,sites,milestones,regionGuides);
-const paintLanguageToggle=startGuideLanguage(chinese,menu);
+const guideData={sites,regions,regionGuides,milestones,equipment,gases};
+const chinese=chineseGuide(guideData);
+const languages=new Map([['en',text=>text],['zh-Hans',chinese],...translatedGuides(guideData)]);
+let searchIndex;
+const paintLanguageToggle=startGuideLanguage(languages,menu);
 observePictures($('systems'));
 chooseStage(0,true);
 route();

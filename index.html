@@ -26,6 +26,7 @@
 <script defer src="kinetics.js"></script>
 <script defer src="viewer.js"></script>
 <script defer src="zh-cn.js"></script>
+<script defer src="locales.js"></script>
 <script defer src="language.js"></script>
 <script defer src="field.js"></script>
 </head>
@@ -51,6 +52,9 @@
 <div id="options" hidden role="group" aria-label="Language">
 <button lang="en" data-code="en" aria-pressed="true">English<i data-icon="check"></i></button>
 <button lang="zh-Hans" data-code="zh-Hans" aria-pressed="false">简体中文<i data-icon="check"></i></button>
+<button lang="de" data-code="de" aria-pressed="false">Deutsch<i data-icon="check"></i></button>
+<button lang="fr" data-code="fr" aria-pressed="false">Français<i data-icon="check"></i></button>
+<button lang="es" data-code="es" aria-pressed="false">Español<i data-icon="check"></i></button>
 </div></div>
       <a class="external" href="https://www.curseforge.com/minecraft/modpacks/create-wasteland-industry" target="_blank" rel="noopener">CurseForge <i data-icon="external"></i></a>
       <button id="menu" aria-label="Show navigation" aria-expanded="false" aria-controls="navigation"><i data-icon="menu"></i></button>
@@ -62,7 +66,7 @@
     <div class="wrap sky">
       <div class="hero-copy">
         <div class="eyebrow"><span class="stripes"></span>Wasteland field guide</div>
-        <h1 id="hero-title">Create Wasteland<br>Industry</h1>
+        <h1 id="hero-title" aria-label="Create Wasteland Industry">Create Wasteland<br>Industry</h1>
         <p>Cross the ash fields, rebuild your industry and piece together the Stargate.</p>
         <div class="cta">
           <a class="btn primary" href="https://www.curseforge.com/minecraft/modpacks/create-wasteland-industry" target="_blank" rel="noopener">Explore the modpack<i data-icon="external"></i></a>
@@ -160,7 +164,7 @@
 <dialog id="viewer" aria-labelledby="site-title"></dialog>
 <dialog id="article" aria-labelledby="article-title"></dialog>
 <dialog id="search" aria-label="Search field guide">
-  <div class="search-line"><i data-icon="search"></i><input id="query" type="search" aria-label="Search" autocomplete="off" spellcheck="false" placeholder="Search biomes, machines, ruins…"><button class="language-toggle" type="button" lang="zh-Hans">中文</button><button class="icon" aria-label="Close search" data-close><i data-icon="x"></i></button></div>
+  <div class="search-line"><i data-icon="search"></i><input id="query" type="search" aria-label="Search" autocomplete="off" spellcheck="false" placeholder="Search biomes, machines, ruins…"><label class="language-toggle"><span aria-hidden="true"></span><select></select></label><button class="icon" aria-label="Close search" data-close><i data-icon="x"></i></button></div>
   <div class="results" id="matches"></div>
   <div class="search-help"><span>↑ ↓ &nbsp;Navigate</span><span>Enter &nbsp;Open</span><span>Esc &nbsp;Close</span></div>
 </dialog>
