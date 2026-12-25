@@ -496,9 +496,9 @@ function articleContent(t,body){
 }
 function starting(){
   articleContent({id:'start',title:'Getting started'},`
-    <p class="lead">This guide covers the Minecraft 1.21.1 development build of Create Wasteland Industry for NeoForge.</p>
+    <p class="lead">This guide covers CWI 0.5 alpha for Minecraft 1.21.1 on NeoForge.</p>
     <ol class="steps">
-      <li><h3>Choose your build</h3><p>Find published builds on <a href="https://www.curseforge.com/minecraft/modpacks/create-wasteland-industry/files" target="_blank" rel="noopener">CurseForge</a>. The 1.20.1 release uses Forge. For access to the 1.21.1 build and installation instructions, visit <a href="https://discord.gg/sbJyC2qxX3" target="_blank" rel="noopener">CWI Discord</a>.</p></li>
+      <li><h3>Choose your build</h3><p>For this guide, download <a href="https://www.curseforge.com/minecraft/modpacks/create-wasteland-industry/files/10566488" target="_blank" rel="noopener">CWI 0.5 alpha for Minecraft 1.21.1</a>. It requires NeoForge and Java 21. For Minecraft 1.20.1, use the <a href="https://www.curseforge.com/minecraft/modpacks/create-wasteland-industry/files/8919051" target="_blank" rel="noopener">older Forge beta</a>. For installation help, visit <a href="https://discord.gg/sbJyC2qxX3" target="_blank" rel="noopener">CWI Discord</a>.</p></li>
       <li><h3>Start a fresh world</h3><p>Set the 1.21.1 profile to use Java 21. Launch that profile, select <strong>Singleplayer</strong>, then choose <strong>Create New World</strong>. Keep older saves in their original profiles.</p></li>
     </ol>`);
 }

@@ -135,7 +135,7 @@ Language|语言
 Show navigation|打开导航
 Close navigation|关闭导航
 Cross the ash fields, rebuild your industry and piece together the Stargate.|穿越灰烬覆盖的荒原，重建工业，组装星门。
-Explore the modpack|探索整合包
+Get 1.21.1 alpha|下载 1.21.1 Alpha 版
 Getting started|安装指南
 Regions & Biomes|区域与生物群系
 Region 01|区域 01
@@ -178,9 +178,9 @@ Machines depend on what you build around them. A blast furnace needs heat and a 
 What’s the world like in CWI?|CWI 的世界是什么样的？
 Each region has its own terrain and industrial ruins. In Forsaken Land, old mills stand among groves of ash trees and moss covers patches of stonework. In the Smoldering Barren, stretches of rail cross scorched ground and end at broken loading platforms.|每个区域都有独特的地形和工业遗迹。Forsaken Land 的灰烬树林间矗立着旧磨坊，石墙上零星长着苔藓。Smoldering Barren 的铁轨穿过焦土，尽头是破败的装卸平台。
 Where can I get the modpack?|在哪里下载整合包？
-Choose a published build on|下载已发布的版本，请前往
-. This guide follows the Minecraft 1.21.1 NeoForge development build, which uses Java 21. Check|。本指南对应 Minecraft 1.21.1 的 NeoForge 开发版，需要 Java 21。获取方式和安装说明请查看
-for access and setup. The older 1.20.1 release runs on Forge.|。旧版 1.20.1 使用 Forge。
+For this guide, download|本指南对应的版本是
+CWI 0.5 alpha for Minecraft 1.21.1|适用于 Minecraft 1.21.1 的 CWI 0.5 Alpha
+. It requires NeoForge and Java 21. For Minecraft 1.20.1, use the|。请使用 NeoForge 和 Java 21。若要玩 Minecraft 1.20.1，请下载
 Credits|鸣谢
 Back to top|回到顶部
 Structure viewer|建筑查看器
@@ -255,10 +255,10 @@ Report a pack issue|反馈整合包问题
 or|或
 suggest a guide correction|提交指南勘误
 . Include the build you used.|。请注明使用的版本。
-This guide covers the Minecraft 1.21.1 development build of Create Wasteland Industry for NeoForge.|本指南适用于 Create Wasteland Industry 的 Minecraft 1.21.1 NeoForge 开发版。
+This guide covers CWI 0.5 alpha for Minecraft 1.21.1 on NeoForge.|本指南适用于《机械动力：废土工业》0.5 Alpha 版（Minecraft 1.21.1，NeoForge）。
 Choose your build|选择版本
-Find published builds on|已发布的版本请前往
-. The 1.20.1 release uses Forge. For access to the 1.21.1 build and installation instructions, visit|。1.20.1 版使用 Forge。获取 1.21.1 版及查看安装说明，请前往
+older Forge beta|旧版 Forge Beta
+. For installation help, visit|。安装遇到问题时，请前往
 .|。
 Start a fresh world|创建新世界
 Set the 1.21.1 profile to use Java 21. Launch that profile, select|将 1.21.1 实例的 Java 版本设为 Java 21。启动实例后选择
