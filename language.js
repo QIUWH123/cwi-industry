@@ -4,7 +4,6 @@ function guideSearchIndex(rows,languages,{sites,milestones,regionGuides:areas,eq
     '#start':'安装 下载 版本 启动器 新世界 单人游戏 开发版',
     '#system/gas':'蒸汽 水蒸气 二氧化碳 氨气 氯气 工作盆 顶盖 钢储液罐 钢管 钢流体管 缺氧 泄漏 密封 气体过滤 眼部防护 扩散 H₂O CO₂ NH₃ Cl₂ H2O CO2 NH3 Cl2',
     '#system/heat':'高炉 炼钢 超级加热 加固件 热源 炉渣 铸铁',
-    '#system/oil':'蒸馏塔 原油 渣油 蜡油 柴油 煤油 石脑油 蒸馏控制器',
     '#system/special':'熔岩抽取机 斯特林引擎 搅拌釜 培养器',
     '#system/special/0':'熔岩 岩浆 抽取机 泵 喷发基岩 lava pumps',
     '#system/special/1':'斯特林发动机 热源 加热器 stirling',
@@ -20,20 +19,46 @@ function guideSearchIndex(rows,languages,{sites,milestones,regionGuides:areas,eq
     sites.forEach(s=>add('#site/'+s.id,...[s.kind,...s.features,s.intro,s.route,s.find].map(translate)));
     milestones.forEach(([title,body],i)=>add('#progression/'+(i+1),translate(title),translate(body)));
     areas.slice(1).forEach((area,i)=>add('#region/'+slugs[i+1],translate(area.terrain)));
+    for(const g of componentGroups){
+      const words=[g.title,...g.materials.map(k=>materials[k]),...Object.values(g.shapes)].map(translate);
+      add('#system/components/'+g.initial,...words,translate('Blocks & Components'));
+      add('#system/components',...words);
+    }
     add('#about',translate('Create Wasteland Industry'));
     add('#system/gas',...gases.map(g=>translate(g.name)),...gasSources.map(k=>translate(equipment[k][2])));
     add('#system/heat',translate('Blast furnace'),translate('Reinforcement'),translate('Heater'));
-    add('#system/oil',translate('Distillation tower'));
     add('#system/special/0',translate('Pump count'));
     add('#start',translate('Create New World'),translate('Choose your build'));
     for(const [a,b,path] of rows)add(path,translate(a),translate(b));
   }
-  add('#system/oil','Rohöl Erdöl pétrole brut petróleo crudo');
   add('#start','installieren herunterladen installer télécharger instalar descargar');
   return rows.map(([, ,path,extra])=>searchText(terms[path]+' '+extra));
 }
 function searchText(text){
   return text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('ß','ss');
+}
+
+// A family name opens its overview. A full block name opens that material and shape.
+function partQuery(text){
+  return searchText(text).replace(/[ ·_()\u00a0-]+/g,'');
+}
+function partSearchIndex(languages){
+  const aliases=new Map();
+  for(const [key,{group,material,form}] of componentIndex){
+    const fullName=materials[material]+' · '+componentGroups[group].shapes[form];
+    const row=[fullName,'Blocks & Components','#system/components/'+key];
+    const add=query=>aliases.set(partQuery(query),row);
+    add(key);
+    const [id,en,zh]=partNames[key];
+    add(id);add(id.split(':')[1]);add(en);add(zh);
+    for(const [lang,translate] of languages){
+      const metal=translate(materials[material]),shape=translate(componentGroups[group].shapes[form]);
+      add(metal+' '+shape);add(shape+' '+metal);
+      const join={de:'aus',fr:'en',es:'de'}[lang];
+      if(join)add(shape+' '+join+' '+metal);
+    }
+  }
+  return aliases;
 }
 
 function startGuideLanguage(languages,menu){

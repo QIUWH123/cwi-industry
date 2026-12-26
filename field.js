@@ -56,7 +56,7 @@ function siteCard(s){
       <span class="tag">${icon('cube')}3D</span>
       <img alt="" width="1056" height="658" data-src="${media('assets/sites/'+s.id+'/site.webp')}" loading="lazy">
     </div>
-    <div class="label"><div><div class="location">${icon('pin')}${regions[s.region]}${s.proposal?'<em>Proposal</em>':''}</div>
+    <div class="label"><div><div class="location">${icon('pin')}${regions[s.region]}${s.proposal?'<em>Proposal</em>':s.parent?'<em>Detail</em>':''}</div>
       <h3>${s.name}</h3></div><span class="arrow">${icon('external')}</span></div>
   </a>`;
 }
@@ -130,7 +130,7 @@ const regionGuides = [
     route:'Use a stand of trees as a landmark. Walk along the edge of the clearing to see over fallen timber, then look back from the first girder to mark a way home.',
     landmark:'The blue brickwork at Girder Mill is a useful landmark. Follow the legs of the frame down to the millstone and check the ground for loose shafts.',
     caption:'Girder Mill beyond the edge of a clearing',
-    examples:['mill','manifold','ironworks']
+    examples:['mill','freight-row','dry-mile']
   },
   {
     image:'burnt-ridge', detail:'barren',
@@ -141,12 +141,12 @@ const regionGuides = [
     route:'Scan the ground from a rise. Follow the rails to see where they end, then circle the exposed foundation before crossing the debris.',
     landmark:'At Cinder Railhead, follow the slope of the track toward the striped steel pillars. The broken platform is easier to see from the side.',
     caption:'Cinder Railhead among charred trunks and ash',
-    examples:['railhead','pipeworks','foundry']
+    examples:['railhead','kiln-court','foundry']
   }
 ];
 function regionPage(n){
   const g=regionGuides[n],other=3-n;
-  const local=sites.filter(s=>s.region===n&&!s.proposal);
+  const local=sites.filter(s=>s.region===n&&!s.proposal&&!s.parent);
   forgetPictures($('biome'));
   $('biome').innerHTML=`
     <div class="breadcrumbs"><a href="#regions" class="next">${icon('back')}Regions &amp; Biomes</a>
@@ -311,10 +311,12 @@ function enableTextures(container,model,signal,active=false){
 const openingFrames={
   'last-lift':[116.1204,100.7155,-51.1437,-38.5341],
   'railhead':[91.321,89.3274,-47.8376,-35.8169],
+  'freight-row':[82.8708,83.1365,-48.2282,-37.2328],
+  'kiln-court':[85.2416,85.3596,-49.3546,-36.98],
   'ironworks':[85.5453,86.2944,-49.039,-37.6228],
   'mill':[94.9508,93.262,-49.8919,-35.4419],
   'foundry':[90.0282,90.7636,-49.4191,-41.3095],
-  'basin':[89.0401,88.8629,-48.2933,-40.3835],
+  'basin':[92.4222,92.2384,-48.3502,-40.7451],
   'scrapyard':[83.8965,84.2469,-48.9296,-38.3087],
   'depot':[97.312,96.342,-50.0005,-45.9203],
   'pipeworks':[83.7582,83.7856,-50.1714,-38.9618],
@@ -326,31 +328,43 @@ const openingFrames={
   'pinion':[127.7202,110.6608,-45.6564,-40.1461],
   'oil-stand':[117.137,110.1327,-51.2257,-42.1842],
   'handwheel':[117.6462,112.0436,-50.4332,-55.6721],
-  'stockpile':[93.1201,90.6301,-49.9992,-49.9995],
+  'stockpile':[93.1202,90.6302,-49.9992,-49.9995],
   'alloy-shed':[104.8654,97.8896,-49.9935,-38.8593],
   'gear-train':[91.4081,92.9785,-53.6996,-53.843],
   'two-drums':[95.4512,91.5396,-50.4489,-34.7826],
   'manifold':[95.3092,94.552,-50.0004,-40.2542],
   'timber':[104.2344,98.6263,-50.5491,-39.5471],
-  'kiln':[98.2195,98.8109,-53.1079,-48.6907],
+  'kiln':[98.2196,98.8109,-53.1079,-48.6907],
   'drive':[113.4181,107.1688,-50.0002,-42.4988],
   'char':[105.6886,102.8895,-50.0012,-45.3319],
   'cinders':[104.7847,102.0248,-48.1107,-44.5096],
   'scaffold':[115.2035,112.1717,-50.0494,-50.5017],
   'switch':[106.5826,103.504,-49.9979,-45.2851],
   'canisters':[97.2042,94.7404,-53.5262,-43.9563],
-  'washhouse':[100.4075,97.8546,-49.2161,-39.1649]
+  'washhouse':[100.4075,97.8546,-49.2161,-39.1649],
+  'dry-mile':[142.3395,117.4292,-44.1169,-43.2812],
+  'shift-change':[126.5034,115.4651,-50.1074,-46.5794],
+  'dead-weight':[108.1282,101.5677,-46.9061,-38.2764],
+  'white-lung':[114.6933,103.5193,-50.4562,-39.2104]
 };
 function showSite(s) {
   current=s.id;
   const expandLabel=$v.classList.contains('expanded')?'Show field notes':'Expand viewer';
   const selectedRegion=activeRegion||filter;
-  const ring=lastFocus?.dataset.id&&selectedRegion===s.region?sites.filter(x=>x.region===selectedRegion&&(!activeRegion||!x.proposal)):sites;
+  const ring=lastFocus?.dataset.id&&selectedRegion===s.region?sites.filter(x=>x.region===selectedRegion&&(!activeRegion||(!x.proposal&&(!x.parent||s.parent)))):sites;
   const idx=ring.indexOf(s);
   const btns=[['orbit','Exterior'],['cut','Cutaway'],['plan','Overhead']];
-  if(s.id==='last-lift')btns.push(['terrain','Terrain']);
-  const status=s.proposal?'Proposed workshop':'Development template';
-  const [wide,tall,x,y]=openingFrames[s.id];
+  if(['last-lift','freight-row','kiln-court','dry-mile','shift-change'].includes(s.id))btns.push(['terrain','Terrain']);
+  const status=s.proposal?'Proposed workshop':s.parent?'District detail':'Development template';
+  const links=s.details||[s.parent||s.related].filter(Boolean);
+  const nearby=links.length?'<h4>'+(s.details?'Inside this district':'View the district')+'</h4><div class="district-links">'+links.map(id=>{
+    const site=sites.find(t=>t.id===id);
+    return '<a class="next" href="'+toURL(id)+'">'+site.name+icon('arrow')+'</a>';
+  }).join('')+'</div>':'';
+  // A newly registered preview may be opened while its camera is being
+  // measured. In this case skip the temporary still and wait for the first draw.
+  const calibrated=!!openingFrames[s.id];
+  const [wide,tall,x,y]=openingFrames[s.id]||[100,100,-50,-50];
   modal($v,`<div class="dialog-wrap">
     <div class="modal-head">
       <div class="eyebrow">${icon('cube')} Structure viewer</div>
@@ -360,7 +374,7 @@ function showSite(s) {
       <div class="inspect">
         <div class="stage" id="stage">
           <div class="model-viewport">
-            <img id="poster" width="1056" height="658" fetchpriority="low"
+            <img id="poster" ${calibrated?'':'hidden'} width="1056" height="658" fetchpriority="low"
               style="--span:min(${wide}cqw,${tall}cqh);--anchor:${x}%,${y}%"
               src="${media('assets/sites/'+s.id+'/site.webp')}" alt="${s.name} exterior">
             <canvas id="orbit" tabindex="0" aria-label="Rotate ${s.name} with the arrow keys. Shift and arrows turn by one degree. Plus and minus zoom. Home resets."></canvas>
@@ -388,6 +402,7 @@ function showSite(s) {
         <h4>On approach</h4><p>${s.route}</p>
         <h4>Field notes</h4><p>${s.find}</p>
         <h4>Look for</h4><p>${s.features.join(' · ')}</p>
+        ${nearby}
       </article>
     </div>
     <div class="viewer-footer" ${ring.length===1?'hidden':''}><button data-step="-1">${icon('left')}Previous site</button><span>${String(idx+1).padStart(2,'0')} / ${ring.length}</span><button data-step="1">Next site${icon('right')}</button></div>
@@ -446,14 +461,14 @@ function showSite(s) {
     active(key);
     detail=key==='terrain';
     $('height').hidden=!!detail;$('lens').hidden=!!detail||!model;$('steps').hidden=!!detail||!model;
-    canvas.hidden=!!detail;poster.hidden=!detail&&!!model;
+    canvas.hidden=!!detail;poster.hidden=!detail&&(!!model||!calibrated);
     $('stage').classList.toggle('detail',!!detail);
     if(detail){
       model?.spin(false);
-      poster.src=media('assets/last-lift/terrain.webp');
-      poster.alt='Last Lift on sample terrain';
+      poster.src=media('assets/'+(s.id==='last-lift'?'':'sites/')+s.id+'/terrain.webp');
+      poster.alt=s.name+' · Sample terrain';
       gauge.textContent='Terrain';
-      $('hint').textContent='Sample terrain, with the loading bay turned east.';
+      $('hint').textContent='Sample terrain shows where the foundation meets the ground. The surrounding landscape varies in each world.';
     }else{
       $('hint').textContent=tip;poster.src=media('assets/sites/'+s.id+'/site.webp');poster.alt=s.name+' exterior';
       pending=key;
@@ -496,13 +511,14 @@ function articleContent(t,body){
 }
 function starting(){
   articleContent({id:'start',title:'Getting started'},`
-    <p class="lead">This guide covers CWI 0.5 alpha for Minecraft 1.21.1 on NeoForge.</p>
+    <p class="lead">These steps cover CWI 0.5 alpha for Minecraft 1.21.1 on NeoForge. The 3D previews show the latest development build, so some blocks may look different in the alpha.</p>
     <ol class="steps">
       <li><h3>Choose your build</h3><p>For this guide, download <a href="https://www.curseforge.com/minecraft/modpacks/create-wasteland-industry/files/10566488" target="_blank" rel="noopener">CWI 0.5 alpha for Minecraft 1.21.1</a>. It requires NeoForge and Java 21. For Minecraft 1.20.1, use the <a href="https://www.curseforge.com/minecraft/modpacks/create-wasteland-industry/files/8919051" target="_blank" rel="noopener">older Forge beta</a>. For installation help, visit <a href="https://discord.gg/sbJyC2qxX3" target="_blank" rel="noopener">CWI Discord</a>.</p></li>
       <li><h3>Start a fresh world</h3><p>Set the 1.21.1 profile to use Java 21. Launch that profile, select <strong>Singleplayer</strong>, then choose <strong>Create New World</strong>. Keep older saves in their original profiles.</p></li>
     </ol>`);
 }
 function systemPage(t,part){
+  if(t.id==='components')return componentPage(t,part);
   if(t.id==='assembly'){
     articleContent(t,`<p>Feed a lockbox into the mechanical press. The sequence runs three presses per cycle and takes two cycles to finish.</p>
       <div class="sequence"><img class="press-image" src="${machinePoster('press')}" alt="Mechanical press"><div id="passes"></div>
@@ -531,7 +547,6 @@ const equipment={
   furnace:[-32,23,'Blast furnace','Reinforce the four corners, then the sides of each layer. Leave the front of the second layer clear for the controller.'],
   vessel:[-35,27,'Mixing vessel','Look through the glass sides to see the mixing head inside the sealed vessel.'],
   incubator:[33,68,'Incubator','The incubator holds eight sealed dishes on two shelves. Tilt below the base to see the drive turn.'],
-  tower:[-34,19,'Distillation tower','Nine burners heat a 3 × 3 steel tank ten blocks high. The controller sits at the center of the front face, on the lowest tank layer.'],
   basin:[-35,30,'Open basin','An open top gives gases a way out. Try fitting a lid to the same basin.'],
   covered:[-35,30,'Basin with lid','Lower the layer slider to see the basin beneath the lid.'],
   tank:[-35,25,'Steel tank','Switch gases to see the contents change through the windows of the sealed tank.'],
@@ -559,7 +574,7 @@ function equipmentPanel(mode){
     <figcaption id="machine-caption"></figcaption>
   </figure>`;
 }
-function equipmentViewer(){
+function equipmentViewer(component=false){
   const canvas=$('machine-view'),still=$('machine-still');
   const frame=$a.querySelector('.machine-frame');
   const controls=$a.querySelector('.machine-controls'),spin=controls.querySelector('[data-act="spin"]');
@@ -576,17 +591,29 @@ function equipmentViewer(){
   // only the mesh, reusing the canvas and its WebGL context.
   return function show(id,next){
     options=next;
+    if(component&&still.dataset.part!==next.part){
+      const {group,material,form}=componentIndex.get(next.part);
+      const name=materials[material]+' · '+componentGroups[group].shapes[form];
+      still.dataset.part=next.part;
+      if(!model){
+        still.style.width=(100*posterWidths[next.part]/SiteModel.componentSpan)+'cqmin';
+        still.src=blockPoster(next.part);still.alt=name;
+      }
+      $('machine-caption').textContent=name;
+    }
     if(key===id){model?.simulation(options);return}
     if(machineFamily(key)!==machineFamily(id))pose=null;
     key=id;model=null;
     dispose?.abort();
     const own=dispose=new AbortController(),signal=own.signal;
-    const [ang,tilt,title,caption]=equipment[id.split('-')[0]];
-    const minLayer=machineFamily(id)==='tower'?2:1;
+    const [ang,tilt,title,caption]=component?[-32,24,'Blocks & Components']:equipment[id.split('-')[0]];
+    const minLayer=1;
     slider.min=minLayer;
-    still.src=machinePoster(id);still.alt=title;
+    if(!component){
+      still.src=machinePoster(id);still.alt=title;
+      $('machine-caption').textContent=caption;
+    }
     canvas.setAttribute('aria-label',title+'. Arrow keys rotate, plus and minus zoom, Home resets.');
-    $('machine-caption').textContent=caption;
     function poster(){
       still.hidden=false;controls.hidden=levels.hidden=true;
       frame.querySelector('.pack-mode').hidden=true;
@@ -619,6 +646,112 @@ function equipmentViewer(){
   };
 }
 
+const blockPoster=key=>media('assets/components/'+key+'.webp');
+function componentPage(topic,initial){
+  const active=componentGroups.map(g=>g.initial);
+  // The wheel and the drive retain their own speeds as the reader switches tabs.
+  const speed={1:12,2:16};
+  const ratings={1:wheelLimits,2:chainLimits};
+  let group=componentIndex.get(initial)?.group??0;
+  if(componentIndex.has(initial))active[group]=initial;
+  let running=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  articleContent(topic,`
+    <div class="machine-picker component-tabs" role="group" aria-label="Block family">
+      ${componentGroups.map((g,i)=>`<button type="button" data-family="${i}"><img src="${blockPoster(g.initial)}" alt="">${g.title}</button>`).join('')}
+    </div>
+    <div class="workbench components">
+      ${equipmentPanel(true)}
+      <div class="experiment" id="part-options"></div>
+    </div>`);
+  const root=$('part-options'),runningControls=$a.querySelector('.running');
+  const show=equipmentViewer(true);
+  const tips={
+    frame:'Look through the openings on each face. The diagonal braces form an X.',
+    truss:'Follow one rail from end to end. Turn the truss to run the rails along a wall or stand them upright.',
+    frame_panel:'View it edge-on. The panel covers the bottom three pixels of a block.',
+    frame_beam:'A beam fits along one of the twelve edges of a block. Compare its profile with the flat frame panel.',
+    fluid_pipe:'The rims mark the two open ends. In a connected run, straight sections share a narrow joint.',
+    glass_pipe:'Use a wrench on a straight pipe to add a window. Rotate the model to see the opening between the two rims.',
+    smart_pipe:'The filter sits on the side of the pipe. Turn the model to trace the flow path between the two ends.',
+    mechanical_pump:'The middle gear turns around the pipe. Watch the end housings stay in place as the gear spins.',
+    chain:'Both cogwheels turn at the same speed. In your build, the cogwheels may have a lower speed limit than the chain.'
+  };
+  function controls(){
+    const g=componentGroups[group];
+    const options=Object.entries(g.shapes);
+    const title=group===1?'Cogwheel type':group===3?'Pipe fitting':'Shape';
+    const drive=group===1?'wheel':'chain';
+    root.innerHTML=`${options.length>1?`<h3>${title}</h3>
+      <div class="choices shapes" role="group" aria-label="${title}">
+        ${options.map(([kind,text])=>`<button data-shape="${kind}">${text}</button>`).join('')}
+      </div>`:''}
+      <h3>Material</h3>
+      <div class="swatches" role="group" aria-label="Material">
+        ${g.materials.map(kind=>`<button data-material="${kind}"><img alt="" width="170" height="144"><span>${materials[kind]}</span></button>`).join('')}
+      </div>
+      ${ratings[group]?`<div class="tuning part-speed ${drive}-speed">
+        <label for="tune-${drive}Rpm"><span>Shaft speed</span><output for="tune-${drive}Rpm"></output></label>
+        <input type="range" min="1" step="1" id="tune-${drive}Rpm" aria-describedby="${drive}-limit">
+      </div>`:''}
+      <div class="part-note"><p></p></div>`;
+    $a.querySelectorAll('[data-family]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.family===group)));
+  }
+  function setSpeed(input){
+    const rpm=speed[group]=input.valueAsNumber;
+    const value=rpm+' RPM';
+    input.setAttribute('aria-valuetext',value);
+    input.parentElement.querySelector('output').textContent=value;
+    show('components',{part:active[group],working:running,rpm});
+  }
+  root.oninput=e=>{
+    if(e.target.matches('.part-speed input'))setSpeed(e.target);
+  };
+  function update(bookmark=true){
+    const part=active[group];
+    const {material,form}=componentIndex.get(part);
+    root.querySelectorAll('[data-shape]').forEach(b=>b.setAttribute('aria-pressed',String(form===b.dataset.shape)));
+    root.querySelectorAll('[data-material]').forEach(b=>{
+      const k=b.dataset.material;
+      b.setAttribute('aria-pressed',String(k===material));
+      const picture=b.querySelector('img'),next=k+'_'+form;
+      if(picture.dataset.part!==next){picture.src=blockPoster(next);picture.dataset.part=next}
+    });
+    const driven=group===1||group===2||form==='mechanical_pump';
+    runningControls.hidden=!driven;
+    runningControls.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.mode==='working')===running)));
+    const note=root.querySelector('.part-note');
+    const shaftless=form.includes('shaftless');
+    const tip=tips[form]||(shaftless?'Look at the hub from the side. No shaft extends beyond the face of this wheel.':'The shaft passes through the hub and turns with the wheel. Choose a shaftless wheel to compare the center.');
+    if(ratings[group]){
+      const wheel=group===1,limit=ratings[group][material];
+      note.innerHTML=`<strong id="${wheel?'wheel':'chain'}-limit"><span>${wheel?'Cogwheel limit':'Chain limit'}</span><b>${limit} RPM</b></strong><p>${tip}</p>`;
+      const input=root.querySelector('.part-speed input');
+      input.max=limit;
+      input.value=Math.min(speed[group],limit);
+      setSpeed(input);
+    }else{
+      note.innerHTML=`<p>${tip}</p>`;
+      show('components',{part,working:driven&&running,rpm:12});
+    }
+    if(bookmark)history.replaceState(null,'','#system/components/'+part);
+  }
+  $a.querySelector('.component-tabs').onclick=e=>{
+    const btn=e.target.closest('[data-family]');if(!btn||group===+btn.dataset.family)return;
+    group=+btn.dataset.family;controls();update();
+  };
+  root.onclick=e=>{
+    const btn=e.target.closest('button');if(!btn)return;
+    const {material,form}=componentIndex.get(active[group]);
+    active[group]=(btn.dataset.material||material)+'_'+(btn.dataset.shape||form);
+    update();
+  };
+  runningControls.onclick=e=>{
+    const mode=e.target.closest('button')?.dataset.mode;if(!mode)return;
+    running=mode==='working';update(false);
+  };
+  controls();update(false);
+}
+
 function lesson(t,part){
   const state={gas:0,source:1,rate:0,machine:0,pump:2,extractorRpm:128,vesselRpm:64,heat:1,armor:33,heater:11,height:4,working:!matchMedia("(prefers-reduced-motion: reduce)").matches};
   if(t.id==='special'&&machineLinks.includes(Number(part)))state.machine=machineLinks.indexOf(Number(part));
@@ -626,7 +759,6 @@ function lesson(t,part){
     gas:'Choose a gas and compare what happens in a tank, an open or covered basin, and a steel pipe.',
     special:'Choose a machine to check its drive, connections and operating limits.',
     heat:'Adjust the blast furnace, then lower the visible layers to inspect the heaters and the lining.',
-    oil:'Build a TFMG distillation tower for five fractions of crude oil. Each fraction needs its own outlet.'
   };
   const choices=(key,label,items)=>'<div class="choices" role="group" aria-label="'+label+'">'+items.map((text,i)=>'<button type="button" data-choice="'+key+'" data-value="'+i+'" aria-pressed="'+(i===state[key])+'">'+text+'</button>').join('')+'</div>';
   function gasLesson(){
@@ -695,13 +827,7 @@ function lesson(t,part){
     $('furnace-summary').innerHTML=`<strong>${stage} · ${Math.round(target).toLocaleString('en-US')} target</strong>
        <div class="thermometer"><i style="width:${100*target/2400}%"></i></div><small>${working?'':'Idle preview. '}${note}</small>`;
   }
-  function oilLesson(){
-    return '<h3>TFMG distillation tower</h3>'+
-      '<p>Place the first outlet directly above the controller. TFMG checks the same vertical column for the rest of the outlets.</p>'+
-      cardText('Five outlets · Four industrial pipes','Place one industrial pipe between each pair of outlets. Use the Layers slider to inspect each connection.');
-  }
-
-  const lessons={gas:gasLesson,special:machineLesson,heat:heatLesson,oil:oilLesson};
+  const lessons={gas:gasLesson,special:machineLesson,heat:heatLesson};
   const graph=`<div class="gas-chart" id="release">
       <div class="progress-row"><h3>Airborne gas</h3><b id="life"></b></div>
       <div id="rate-options"></div>
@@ -736,7 +862,6 @@ function lesson(t,part){
   function selectedModel(){
     if(t.id==='gas')return gasSources[state.source];
     if(t.id==='heat')return 'furnace-33';
-    if(t.id==='oil')return 'tower';
     if(state.machine===0)return 'extractor-'+state.pump;
     if(state.machine===1)return ['engine-passive','engine','engine-hot'][state.heat];
     return machineIds[state.machine];
@@ -828,6 +953,8 @@ function lesson(t,part){
 const findList=[
   ['Getting started','Guide','#start','install download setup forge java neoforge version launcher profile singleplayer world'],
   ...sites.map(s=>[s.name,regions[s.region]+' · '+s.kind,toURL(s.id),s.features.join(' ')+' '+s.intro]),
+  ...componentGroups.map(g=>[g.title,'Blocks & Components','#system/components/'+g.initial,
+    g.materials.join(' ').replaceAll('_',' ')+' '+Object.values(g.shapes).join(' ')]),
   ...systems.map(s=>[s.title,'System','#system/'+s.id,s.text+(s.id==='gas'?' steam ammonia carbon dioxide':'')]),
   ...[1,2].map(i=>[regions[i],'Region','#region/'+slugs[i],'biome '+regionGuides[i].terrain]),
   ...milestones.map(([title,body],i)=>[document.querySelector('[data-stage="'+i+'"]').textContent,'Progression','#progression/'+(i+1),title+' '+body]),
@@ -839,7 +966,9 @@ const findList=[
 let selected=0;
 function results(){
   const terms=searchText($('query').value.trim()).split(/\s+/);
-  const found=findList.filter((row,i)=>terms.every(t=>searchIndex[i].includes(t)));
+  const exact=partIndex.get(partQuery($('query').value));
+  const found=findList.filter((row,i)=>row[2]!==exact?.[2]&&terms.every(t=>searchIndex[i].includes(t)));
+  if(exact)found.unshift(exact);
   $('matches').innerHTML=found.map(([name,kind,href])=>`<a href="${href}"><div>${name}<small>${kind}</small></div>${icon('external')}</a>`).join('')||
     '<p>No matches. Try “steel”, “mill” or “steam”.</p>';
   selected=0;$('matches').scrollTop=0;
@@ -847,7 +976,7 @@ function results(){
 }
 function search(){
   if(current||$s.open)return;
-  menu(false);searchIndex??=guideSearchIndex(findList,languages,guideData);$('query').value='';results();$s.showModal();$('query').focus();
+  menu(false);searchIndex??=guideSearchIndex(findList,languages,guideData);partIndex??=partSearchIndex(languages);$('query').value='';results();$s.showModal();$('query').focus();
 }
 document.querySelector('[data-search]').onclick=search;
 $('query').oninput=results;
@@ -892,7 +1021,7 @@ function route(jump=false){
 const guideData={sites,regions,regionGuides,milestones,equipment,gases};
 const chinese=chineseGuide(guideData);
 const languages=new Map([['en',text=>text],['zh-Hans',chinese],...translatedGuides(guideData)]);
-let searchIndex;
+let searchIndex,partIndex;
 const paintLanguageToggle=startGuideLanguage(languages,menu);
 observePictures($('systems'));
 chooseStage(0,true);

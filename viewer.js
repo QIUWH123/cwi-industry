@@ -3,6 +3,9 @@ const SiteModel = (() => {
   const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
   const dot = (p,q) => p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
   const rad = Math.PI / 180;
+  // One world-space ruler for all 1-block parts and the two-wheel drive.
+  // At 1× the short edge fits 3.6 blocks, even when the drive turns upright.
+  const componentSpan=3.6;
   // With multisampling, the fragment centre can lie outside a triangle whose
   // edge covers one sample. Never let that lookup cross into another face.
   const vShader = `
@@ -273,7 +276,8 @@ const SiteModel = (() => {
     return {C:[cx/512,cy/512,cz/512],horizontal:Math.sqrt(horizontal2)/512,radius:Math.sqrt(radius2)/512};
   }
   async function open(canvas,site,signal,onView,previousView) {
-    const root=(site.machine?'assets/machines/':'assets/sites/')+site.id+'/';
+    const collection=site.id==='components'&&site.machine;
+    const root=collection?'assets/components/':(site.machine?'assets/machines/':'assets/sites/')+site.id+'/';
     const kit=site.machine&&site.id==='furnace-33';
     const minLayer=site.minLayer??1;
     const images=[];
@@ -300,14 +304,14 @@ const SiteModel = (() => {
       if(!response.ok)throw Error('Missing model');
       return name.endsWith('.json')?response.json():response.arrayBuffer();
     }
-    const [data,live,img]=await Promise.all([load(kit?'parts.json':'display.bin'),
-      !kit&&(site.machine||site.id==='basin')?load('live.json'):null,texture(unlit)]);
+    const [data,live,img]=await Promise.all([load(kit||collection?'parts.json':'display.bin'),
+      !kit&&!collection&&(site.machine||site.live)?load('live.json'):null,texture(unlit)]);
     signal.throwIfAborted();
     const gl=canvas.getContext('webgl',{alpha:true,antialias:true,powerPreference:'low-power'});
     let options={working:true,rpm:64,...site.options},renderer,motion,frames,reference,levels,layers,illuminate;
     let frame=0,timer=0,yaw,pitch,zoom,layer,panX,panY,view,rebuild=false;
     function setup(){
-      const model=kit?Workshop.furnace(data,options):readModel(data);
+      const model=kit?Workshop.furnace(data,options):collection?Workshop.component(data,options.part):readModel(data);
       const whole=layer===levels;
       ({levels,layers,illuminate}=model);
       layer=whole?levels:Math.min(layer,levels);
@@ -352,6 +356,9 @@ const SiteModel = (() => {
       return unlit;
     }
     function simulation(next){
+      if(collection&&next.part&&next.part!==options.part){
+        reference=null;rebuild=true;
+      }
       if(kit){
         const changed=k=>k in next&&next[k]!==options[k];
         if(changed('height')||changed('heater'))reference=null;
@@ -393,7 +400,8 @@ const SiteModel = (() => {
       const changes=motion.refresh(time||0,layer,options,illuminate(layer),R,U,F);
       const plume=kit&&layer===levels?options.height+3.4:0;
       const {C,horizontal,radius}=frames[layer]??=framing(reference.verts,reference.layers[layer-1],plume,site.machine&&site.id);
-      const fit=zoom*Math.min(w*.91/horizontal,h*(site.machine ? .86 : .94)/radius);
+      const fit=zoom*(collection?2*Math.min(w,h)/componentSpan:
+        Math.min(w*.91/horizontal,h*(site.machine ? .86 : .94)/radius));
       renderer.draw(W,H,{C,R:R.map(v=>v*fit/w),U:U.map(v=>v*fit/h),F,T:[panX,panY],count,...changes});
       onView({yaw:((yaw%360)+360)%360,pitch,layer,levels,zoom,panX,panY,view,spinning,unlit});
       if(!spinning&&motion.moving&&options.working&&!signal.aborted){
@@ -471,5 +479,5 @@ const SiteModel = (() => {
     }else preset('orbit');
     return {rotate,magnify,slice,preset,spin,simulation,toggleUnlit,prepareCuts};
   }
-  return {open};
+  return {open,componentSpan};
 })();

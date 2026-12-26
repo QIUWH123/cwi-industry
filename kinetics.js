@@ -41,8 +41,20 @@ const Workshop=(()=>{
     heaterTypes(heater).forEach((part,i)=>placed.push([pads[i][0],0,pads[i][1],part]));
     return placed.sort((a,b)=>a[1]-b[1]);
   }
+  // ReinforcementBlock.formAt keeps the half against a lone furnace wall.
+  // Corners touch two walls, so they retain the entire block.
+  function fittedPlan(options){
+    const cells=furnacePlan(options);
+    const walls=new Set(cells.filter(row=>['brick','cold','port'].includes(row[3])).map(([x,y,z])=>x+8*z+64*y));
+    return cells.map(([x,y,z,part])=>{
+      if(part!=='cast'&&part!=='steel')return [x,y,z,part];
+      const key=x+8*z+64*y;
+      const sides=[[-8,'north'],[1,'east'],[8,'south'],[-1,'west']].filter(([d])=>walls.has(key+d));
+      return [x,y,z,sides.length===1?part+'-'+sides[0][1]:part];
+    });
+  }
   function furnace(kit,options) {
-    const placed=furnacePlan(options),levels=options.height+Number(options.heater>0);
+    const placed=fittedPlan(options),levels=options.height+Number(options.heater>0);
     const lookup=new Map(placed.map(([x,y,z,type])=>[x+8*z+64*y,type]));
     const layers=new Uint32Array(levels),faces=[],sprites=[],joins=[];
     for(const [x,y,z,type] of placed){
@@ -50,10 +62,10 @@ const Workshop=(()=>{
       for(const [p,u,v,w,h,period,tiles] of kit[type]){
         const i=faces.length/20;
         if(period<0){
-          const key=v=>(v[0]+v[1]*64+v[2]*8)/512;
+          const key=v=>Math.sign(v[0])+Math.sign(v[1])*64+Math.sign(v[2])*8;
           const r=key(u),d=key(v);
           const adj=[-d,d,-r,r,-d-r,-d+r,d-r,d+r];
-          // CWI ReinforcementTextures uses all eight neighbours. Recompute
+          // Connect only like materials with matching wall profiles. Recompute
           // the visible mask at a layer cut, including the exposed corners.
           joins.push([i,tiles,adj.map(delta=>lookup.get(k+delta)===type?Math.floor((k+delta)/64):Infinity)]);
         }else if(period>0)sprites.push([i,period,tiles[0],tiles]);
@@ -210,6 +222,63 @@ const Workshop=(()=>{
     }
   }
 
+  // Two equal wheels have two straight tangents and two half-circle wraps.
+  // Use complete 3D links, alternating by 90 degrees, on the same closed path
+  // in WebGL and software. The shared gray mesh only belongs to this exhibit.
+  function chainDrive({wheel,radius,spacing,links,pitchRadius},part){
+    const turns=part.linkSplit*20;
+    const pair=Int16Array.from(part.faces);
+    const verts=new Int16Array(2*wheel.length+(links/2)*pair.length);
+    const groups=[],pitch=(2*spacing+2*Math.PI*radius)/links;
+    for(let end=0;end<2;end++){
+      const offset=end*wheel.length,dx=end*spacing;
+      verts.set(wheel,offset);
+      for(let i=offset;i<offset+wheel.length;i+=5)verts[i]+=dx*512;
+      groups.push(['shaft',.5+dx,.5,.5,Array.from({length:wheel.length/20},(_,i)=>offset/20+i)]);
+    }
+    const first=2*wheel.length,arc=Math.PI*radius,len=2*(arc+spacing);
+    for(let i=first;i<verts.length;i+=pair.length)verts.set(pair,i);
+    // The repeat is two links. Avoid rebuilding vertices or textures on speed changes.
+    let distance=0;
+    function move(output,radians){
+      distance=(distance+radians*pitchRadius)%(2*pitch);
+      for(let link=0,cursor=first;link<links;link++){
+        const s=(link*pitch+distance)%len;
+        let x,z,cos,sin;
+        if(s<spacing){
+          x=s;z=-radius;cos=1;sin=0;
+        }else if(s<spacing+arc){
+          const angle=(s-spacing)/radius;
+          cos=Math.cos(angle);sin=Math.sin(angle);x=spacing+radius*sin;z=-radius*cos;
+        }else if(s<2*spacing+arc){
+          x=2*spacing+arc-s;z=radius;cos=-1;sin=0;
+        }else{
+          const angle=(s-2*spacing)/radius;
+          cos=Math.cos(angle);sin=Math.sin(angle);x=radius*sin;z=-radius*cos;
+        }
+        const start=link%2?turns:0,end=link%2?pair.length:turns;
+        for(let i=start;i<end;i+=5,cursor+=5){
+          const dx=pair[i]-256,dz=pair[i+2]-256;
+          output[cursor]=Math.round((.5+x)*512+cos*dx-sin*dz);
+          output[cursor+2]=Math.round((.5+z)*512+sin*dx+cos*dz);
+        }
+      }
+    }
+    move(verts,0);
+    return {verts,levels:1,layers:Uint32Array.of(verts.length/20),live:{groups,move},illuminate:()=>false};
+  }
+
+  function component(kit,key){
+    const part=kit.parts[key],raw=part?.faces;
+    if(!raw?.length||raw.length%20)throw Error('Invalid block model');
+    if(part.linkSplit)return chainDrive(kit.drive,part);
+    const verts=Int16Array.from(raw),size=verts.length/20;
+    // Only the pump's cog rotates around Z. Display wheels turn on vertical shafts.
+    const axis=key.endsWith('_mechanical_pump')?'gear':'shaft';
+    const groups=part.rotor?[[axis,.5,.5,.5,part.rotor]]:[];
+    return {verts,levels:1,layers:Uint32Array.of(size),live:{groups},illuminate:()=>false};
+  }
+
   function animate(model,live){
     const {verts,layers}=model,base=verts.slice();
     const groups=live.groups||[],sprites=live.sprites||[];
@@ -230,20 +299,21 @@ const Workshop=(()=>{
       const ms=previous===null?0:Math.min(100,time-previous);
       previous=time;
       const count=layers[layer-1];
-      if(working){elapsed+=ms;angle=(angle+ms*rpm*Math.PI/30000)%(2*Math.PI)}
+      const step=working?ms*rpm*Math.PI/30000:0;
+      if(working){elapsed+=ms;angle=(angle+step)%(2*Math.PI)}
+      if(live.move&&step)live.move(buffer,step);
       let dirty=relit;
       if(relit&&buffer!==verts)buffer.set(verts.subarray(0,count*20));
       for(const [type,x,y,z,ids] of groups){
         for(const i of ids){
           if(i>=count)continue;
           let cx=x,cy=y,cz=z;
-          const j=i*20,axis=(type==='engine'||type==='dial')?2:1;
+          const j=i*20,axis=(type==='engine'||type==='gear')?2:1;
           let theta=angle;
           if(type==='plate'){
             theta=elapsed*Math.PI/20000;
             cx=(base[j]+base[j+10])/1024;cz=(base[j+2]+base[j+12])/1024;
           }
-          if(type==='dial')theta=working?-.8+.38*Math.sin(elapsed*.002):.55;
           const a=Math.cos(theta),b=Math.sin(theta);
           for(let f=j;f<j+20;f+=5){
             const dx=base[f]-cx*512,dn=base[f+3-axis]-(axis===2?cy:cz)*512;
@@ -277,5 +347,5 @@ const Workshop=(()=>{
     }
     return {verts:buffer,base,refresh,moving:!!(groups.length||sprites.length||fluid||particles),fluid:!!fluid};
   }
-  return {maxArmor,heaterTypes,furnaceHeat,furnacePlan,furnace,animate,emit,airborne};
+  return {maxArmor,heaterTypes,furnaceHeat,furnacePlan,fittedPlan,furnace,component,animate,emit,airborne};
 })();

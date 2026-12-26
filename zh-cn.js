@@ -11,6 +11,12 @@ function chineseGuide({sites,regions,regionGuides,milestones,equipment,gases}){
  // These are guide titles. Keep the machine-readable IDs and shared URLs stable.
  const packName='机械动力：废土工业';
  const titles={
+   "freight-row":"货运街区",
+   "kiln-court":"窑炉大院",
+   "dry-mile":"旱途水塔",
+   "shift-change":"交班岗亭",
+   "dead-weight":"重载地磅",
+   "white-lung":"白肺集尘塔",
    'last-lift':'最后一次吊装',railhead:'余烬货运站',ironworks:'双栈桥工厂',mill:'钢梁磨坊',
    foundry:'落灰铸造厂',basin:'积水厂房',scrapyard:'炉渣堆场',depot:'警示岗',
    pipeworks:'管道交汇站',brickworks:'蓝砖工场',barrels:'油桶驿站',plateyard:'钢板工场',
@@ -26,12 +32,18 @@ function chineseGuide({sites,regions,regionGuides,milestones,equipment,gases}){
  copy.set('Create Wasteland','机械动力');
  copy.set('Industry','废土工业');
  const ruins={
+   "freight-row":["货运区", "门房前的黄线一直延伸到汽车衡。地磅后方，理货室和修理车间之间还架着一条断开的运料廊。", "从折断的栏杆旁进场，沿黄线上坡，再登上理货室的楼梯俯瞰道路。", "把可见层数调到五层，找一找运料廊的断口。院子里的缺口通往地磅下方。"],
+   "kiln-court":["窑炉区", "窑炉旁立着一排浅色过滤塔。料斗破裂后，物料洒满了筛分车间外的院子。", "沿中央通道穿过过滤塔下方。可以走左侧楼梯，也可以绕过窑炉前往另一端的出口。", "从上方观察粉尘从窑室通往集尘器的路径。最高的几座塔只剩空壳。"],
+   "dry-mile":["水塔", "高架水箱曾靠重力给路边的水槽供水。如今水箱已经干涸，断裂的立管悬在下方。", "沿磨损的道路经过水槽，站在残梯旁，透过桁架向上看。", "逐层降低高度，露出水箱底板。阀壳还在，这里却已无水可取。"],
+   "shift-change":["门房", "断裂的栏杆旁有一间蓝砖小屋，工人们曾在这里打卡。", "从栏杆断口走过，旁边另有一扇门通往玻璃后的值班室。", "两块并排的活板门是柜门。留意靠墙的木桶。在货运街区的入口也能见到这座岗亭。"],
+   "dead-weight":["汽车衡", "货运街区的地磅下藏着一套齿轮机构，表面铺着铁板。", "沿斜坡登上格栅。秤台旁的缺口通往两格高的检修通道。", "剖开秤台就能看到三只钢齿轮。地磅只随货运街区一同生成。"],
+   "white-lung":["集尘器", "窑炉大院的检修通道上方矗立着一排白色空心塔。透过外壳的缺口可以看到锈迹。", "从集尘器下方穿过。楼梯通向工具桶，对面的缺口通向材料库。", "把剖面降到白色外壳下方，查看里面生锈的机械外壳。这组集尘塔只在窑炉大院生成。"],
  'last-lift':['维修车间','工人曾从带警示条纹的装卸口运入磨损的传动杆。机器早已不见，吊具还悬在空荡荡的机座上方。','从两块警示牌之间进入。越过铁链望向西墙，灯笼照亮了两只钢齿轮的轮齿。','通道一直延伸到坍塌的零件库后方。切到剖视，看看两扇门之间的通道。沿着砖墙还能找到几段残留的管道。'],
  railhead:['铁路侧线','两条短轨沿坡道通向钢制站台。边缘的铁柱涂着醒目的条纹，隔着飞灰也能辨认。','顺着铁轨上坡，转动模型看看条纹立柱后方。从这里能看出装卸平台的地板已经所剩无几。','钢板和矿渣砖垫高了路基。切到俯视，沿着焦黑地面上的残轨看过去。'],
  ironworks:['工业场地','两条铁制栈道将遍布碎矿渣砖的场地分隔开来。中间的空地曾用来搬运重物。','从宽阔的泥地出发，沿着钢梁走到栈道楼梯，再绕过较高的残墙，就能找到另一处作业区。','从上方看，小型机械紧靠钢架，而传动杆和管道则一堆堆散落在场地各处。'],
  mill:['磨坊','高耸的梁柱下，石磨和损坏的传动装置还在原处。边缘的蓝砖让这座小磨坊格外显眼。','找到贴砖的墙，沿头顶的横梁望去。把视角降到栈道下方，就能看到地面的钢齿轮和管道。','齿轮的位置标出了当年的动力传递路线。观察它们之间的空隙，想象传动杆是怎样把磨坊连起来的。'],
  foundry:['铸造场','覆满灰烬的地基上散落着混凝土、矿渣砖和一长排倒塌的机械。旧厂几乎占满了整片空地。','先沿外围走一圈。浅色的闪长岩和混凝土在深色地面上很醒目。转向栈道楼梯，就能看到工位之间的空隙。','顺着残留的钢管弯头回到机架旁。废墟里还有工作盆和石磨，旁边堆着传动杆。'],
- basin:['机械基座','旧机座里积满了水。重型机壳和高炉加固件仍支撑着破损地板的边缘。','从铁板地面望向对岸的高架栈道遗迹。从敞开的一侧看，栈道下的梁柱更清楚。','留意水面与栈道的高度差，再沿着水流看向栈道下方。游戏中水流的走向会随周围地形改变。'],
+ basin:['机械基座','旧机座里积满了水。锈蚀的机壳和结构钢仍支撑着破损地板的边缘。','从铁板地面望向对岸的高架栈道遗迹。从敞开的一侧看，栈道下的梁柱更清楚。','留意水面与栈道的高度差，再沿着水流看向栈道下方。游戏中水流的走向会随周围地形改变。'],
  scrapyard:['废料场','弯曲的栏杆和煤渣砖的白边勾勒出旧废料分拣场的轮廓。烧焦的木料横倒在砖地上。','从残存的台阶转向断梁，对比高架栈道和下方的分拣区。','调低可见层数，查看原来的地基。大型机械的残骸旁散落着几小堆零件。'],
  depot:['零件仓库','从远处看，只有一座矮龙门架和一张褪色的警示标贴能让人认出这块小小的仓储区。','沿正面的横梁走，脚下的贫瘠泥土逐渐换成了钢板。这里曾是工人搬运大件的地方。','机壳背后露出一只大型钢齿轮的轮廓。警示牌可以用来认路，容器里的物品却未必与标记有关。'],
  pipeworks:['管道站','一条尚存的钢管从几座机架间穿过，两端是浅色混凝土。周围的建筑几乎都已坍塌。','沿着裸露的管道进入。从上方看，管道的转弯处一目了然，不会被钢筋挡住。','这条管线还固定在地面上。可以把这些弯头与大厂区里散放的管道堆作个比较。'],
@@ -47,8 +59,8 @@ function chineseGuide({sites,regions,regionGuides,milestones,equipment,gases}){
  'alloy-shed':['仓库','浅色工业机壳和深色铁架勾勒出一间小仓库。','沿着明亮的面板绕过拐角，走向断木。框架间还留着一个木篮。','透过交叉斜撑，可以看到旧机壳旁的废料。'],
  'gear-train':['齿轮传动组','两只大钢齿轮占据了这座仅六格宽的机座。','转动模型，让一只齿轮侧对你，另一只正对你。两者之间还有一只小齿轮。','余下的传动杆散落成堆。沿着轮毂的方向看，就能推测原来的传动路线。'],
  'two-drums':['储存场','两只桶夹在铸铁支架和浅色工业面板之间。','找到短短的栈道楼梯，沿着那排支架走向桶边。','从上方看，机壳之间的铺板和混凝土仍勾勒出旧储存区的轮廓。'],
- manifold:['检修沟','一条钢管沿着下沉的高炉加固件铺设。','沿砾石边缘靠近，朝两条厚重金属构件之间看下去。','顺着管道的弯折处往前看。低处有两堆传动杆和一片翻动过的泥土。'],
- timber:['装卸区','石化原木和低矮的铁檐围着残存的装卸平台。','绕过外露的木料，就能看到紧靠深色金属的箱子。','沿台阶边缘寻找两小堆传动杆的端面。断木的端面纹理更暗。'],
+ manifold:['检修沟','一条钢管沿着下沉的结构钢槽铺设。','沿砾石边缘靠近，朝两条厚重金属构件之间看下去。','顺着管道的弯折处往前看。低处有两堆传动杆和一片翻动过的泥土。'],
+ timber:['装卸区','石化原木和低矮的铸铁框架梁围着残存的装卸平台。','绕过外露的木料，就能看到紧靠深色金属的箱子。','沿台阶边缘寻找两小堆传动杆的端面。断木的端面纹理更暗。'],
  kiln:['加工场','烧焦的原木和残缺的钢架下铺着大片矿渣砖。','从蓝砖处出发，沿抬高的金属板走向残存的机械。','找找工作盆和两种尺寸的钢齿轮。机架间的空隙暗示了传动装置曾从哪里穿过。'],
  drive:['传动支架','一只大型钢齿轮竖立在浅色混凝土块旁。','绕到混凝土一侧，直到能从钢架之间看到齿轮。','看看齿轮的中心。轮毂标出了缺失的传动杆曾经高出砖面多少。'],
  char:['储物架','一堆烧焦的原木两旁，分别是一个小篮子和一段钢脚手架。','从木料一侧走近，越过焦黑的端面望向篮子。','原木间还能看到一小堆钢管。转动模型，换个角度区分这两种材料。'],
@@ -63,6 +75,72 @@ function chineseGuide({sites,regions,regionGuides,milestones,equipment,gases}){
    if(local)['kind','intro','route','find'].forEach((field,i)=>copy.set(site[field],local[i]));
  }
  lines(`
+Blocks & Components|方块与零件
+Blocks & Components. Arrow keys rotate, plus and minus zoom, Home resets.|方块与零件。按方向键旋转，加减键缩放，Home 键复位。
+Block family|方块类别
+Frames & trusses|框架与桁架
+Cogwheels|齿轮
+Chains|锁链
+Frame|框架
+Truss|桁架
+Frame panel|框架板
+Frame beam|框架梁
+Small cogwheel|小齿轮
+Large cogwheel|大齿轮
+Small shaftless cogwheel|无轴小齿轮
+Large shaftless cogwheel|无轴大齿轮
+Chain drive|链传动
+Steel|钢
+Cast iron|铸铁
+Lead|铅
+Brass|黄铜
+Nickel|镍
+Copper|铜
+Constantan|康铜
+Zinc|锌
+Aluminum|铝
+Wood|木材
+Andesite alloy|安山合金
+Industrial iron|工业铁
+Stainless steel|不锈钢
+Iron|铁
+Shape|形状
+Cogwheel type|齿轮类型
+Material|材质
+Cogwheel limit|齿轮转速上限
+Chain limit|锁链转速上限
+Look through the openings on each face. The diagonal braces form an X.|透过框架的各个侧面，可以看到两根斜撑交叉成 X 形。
+Follow one rail from end to end. Turn the truss to run the rails along a wall or stand them upright.|沿着一根纵梁看向另一端。转动桁架，可让纵梁沿墙横放或竖直立起。
+View it edge-on. The panel covers the bottom three pixels of a block.|从侧面看，框架板只占方块底部的三格像素。
+A beam fits along one of the twelve edges of a block. Compare its profile with the flat frame panel.|框架梁可沿方块的十二条棱之一放置。试着从侧面对比框架梁和框架板。
+Both cogwheels turn at the same speed. In your build, the cogwheels may have a lower speed limit than the chain.|两个齿轮的转速相同。实际搭建时，齿轮的转速上限可能低于锁链的上限。
+Look at the hub from the side. No shaft extends beyond the face of this wheel.|从侧面观察轮毂。这个齿轮的两侧都没有传动杆伸出。
+The shaft passes through the hub and turns with the wheel. Choose a shaftless wheel to compare the center.|传动杆穿过轮毂，与齿轮一同转动。切换到无轴齿轮，对比轮毂的形状。
+Sample terrain|示例地形
+Sample terrain shows where the foundation meets the ground. The surrounding landscape varies in each world.|示例地形展示了地基与地面的衔接。实际地貌因世界而异。
+Pipes & pumps|管道与泵
+Fluid pipe|流体管道
+Glass pipe|玻璃流体管道
+Smart pipe|智能流体管道
+Mechanical pump|动力泵
+Pipe fitting|管道组件
+The rims mark the two open ends. In a connected run, straight sections share a narrow joint.|管口的凸缘标出了两端。连成直线的管段之间只有一道窄接缝。
+Use a wrench on a straight pipe to add a window. Rotate the model to see the opening between the two rims.|用扳手点击直管即可加装观察窗。转动模型，看看两端凸缘之间的窗口。
+The filter sits on the side of the pipe. Turn the model to trace the flow path between the two ends.|过滤器位于管道侧面。转动模型，沿着两端的管口查看流体的通路。
+The middle gear turns around the pipe. Watch the end housings stay in place as the gear spins.|中间的齿轮绕管道旋转。注意观察，齿轮转动时两端的泵壳保持不动。
+Weathered glass|风化玻璃
+Steel trusses|钢桁架
+Rusted casings|锈蚀的机壳
+Ash dirt|灰烬泥土
+Ladder|梯子
+Barrel|木桶
+Petrified planks|石化木板
+Cast iron frame beams|铸铁框架梁
+Structural steel|结构钢
+District detail|街区局部
+Inside this district|街区内的建筑
+View the district|查看所在街区
+Detail|局部
 Steel cogwheels|钢齿轮
 Shafts|传动杆
 Steel pipes|钢管
@@ -73,7 +151,6 @@ Millstone|石磨
 Basins|工作盆
 Steel cogwheel|钢齿轮
 Steel plates|钢板
-Iron frames|铁框架
 Basin|工作盆
 Steel frame|钢框架
 Iron plating|铁板
@@ -93,8 +170,6 @@ Cast iron frames|铸铁框架
 Steel pipe|钢管
 Barrels|桶
 Catwalk stairs|栈道楼梯
-Furnace reinforcement|高炉加固件
-Iron eaves|铁檐
 Iron plates|铁板
 Steel frames|钢框架
 Sticky basket|黏性篮子
@@ -153,7 +228,6 @@ Browse this region|查看本区全部建筑
 Gas & pollution|气体与污染
 Special machines|特殊机器
 Heat & metallurgy|热量与冶金
-Oil refining|石油精炼
 Progression milestones|游戏进程里程碑
 Awaken in the Bunker|在地堡中醒来
 Scavenge the Wastes|搜寻废土物资
@@ -255,7 +329,7 @@ Report a pack issue|反馈整合包问题
 or|或
 suggest a guide correction|提交指南勘误
 . Include the build you used.|。请注明使用的版本。
-This guide covers CWI 0.5 alpha for Minecraft 1.21.1 on NeoForge.|本指南适用于《机械动力：废土工业》0.5 Alpha 版（Minecraft 1.21.1，NeoForge）。
+These steps cover CWI 0.5 alpha for Minecraft 1.21.1 on NeoForge. The 3D previews show the latest development build, so some blocks may look different in the alpha.|以下步骤适用于《机械动力：废土工业》0.5 Alpha 版（Minecraft 1.21.1，NeoForge）。3D 预览使用最新开发版的模型和贴图，部分方块的外观可能与 Alpha 版有所不同。
 Choose your build|选择版本
 older Forge beta|旧版 Forge Beta
 . For installation help, visit|。安装遇到问题时，请前往
@@ -273,7 +347,6 @@ Create New World|创建新的世界
    furnace:['高炉','逐层安装加固件，每层先装四角，再装四边。第二层正面要给控制器留出位置。'],
    vessel:['搅拌釜','透过侧面的玻璃，可以看到密封釜内的搅拌头。'],
    incubator:['培养器','两层搁板共放置八个密封培养皿。将视角转到底部，可以看到传动装置旋转。'],
-   tower:['蒸馏塔','九个燃烧室为底面 3 × 3 格、高 10 格的钢储液罐供热。控制器装在储罐最底层正面的中央。'],
    basin:['敞口工作盆','气体可以从敞开的顶部逸出。试试给同一个工作盆盖上盖子。'],
    covered:['带盖工作盆','调低可见层数，查看盖子下方的工作盆。'],
    tank:['钢储液罐','切换气体，透过密封钢储液罐的视窗观察罐内的变化。'],
@@ -306,7 +379,6 @@ Visible machine layers|机器可见层数
 Choose a gas and compare what happens in a tank, an open or covered basin, and a steel pipe.|选择一种气体，比较它在钢储液罐、敞口或带盖工作盆和钢流体管中的表现。
 Choose a machine to check its drive, connections and operating limits.|选择一台机器，查看传动方式、连接位置和运行条件。
 Adjust the blast furnace, then lower the visible layers to inspect the heaters and the lining.|调整高炉配置，再调低可见层数，查看加热器和炉衬。
-Build a TFMG distillation tower for five fractions of crude oil. Each fraction needs its own outlet.|搭建 TFMG 蒸馏塔，将原油分离成五种馏分。每种馏分都需要独立的输出口。
 Gas|气体
 Gas source|气体来源
 Containment|气体密封
@@ -358,10 +430,6 @@ Superheated|超级加热
 Heated|加热
 Warming|预热
 Cold|冷却
-TFMG distillation tower|TFMG 蒸馏塔
-Place the first outlet directly above the controller. TFMG checks the same vertical column for the rest of the outlets.|把第一个输出口装在控制器正上方。TFMG 会沿同一竖列向上检测其余输出口。
-Five outlets · Four industrial pipes|5 个输出口 · 4 根工业管道
-Place one industrial pipe between each pair of outlets. Use the Layers slider to inspect each connection.|每两个相邻的输出口之间放一根工业管道。拖动层数滑块，逐层查看连接方式。
 Lockbox assembly|锁箱压制
 Trace the two pressing cycles that can open a recovered lockbox.|查看如何通过两轮压制开启回收的锁箱。
 Feed a lockbox into the mechanical press. The sequence runs three presses per cycle and takes two cycles to finish.|将锁箱送入动力冲压机。每轮冲压三次，共需两轮。
