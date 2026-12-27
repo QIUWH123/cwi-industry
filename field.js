@@ -122,25 +122,23 @@ function page(kind,key){
 const regionGuides = [
   null,
   {
-    image:'ash-groves', detail:'forsaken',
-    alt:'Fallen ash trunk on depleted soil with bare trees on both sides of a rocky valley.',
-    subtitle:'Follow the gaps in the ash groves.',
+    alt:'Bands of pale rock cross a hillside below a mountain in Forsaken Land.',
+    subtitle:'Trace the exposed rock down to the valley floor.',
     intro:'From a distance, a steel support can look like another bare tree. Look for cross braces and the straight line of a catwalk between the trunks.',
     terrain:'Depleted dirt forms the valley floor. Clusters of ash trees give way to fallen logs, scattered pebbles and low outcrops of ash stone.',
     route:'Use a stand of trees as a landmark. Walk along the edge of the clearing to see over fallen timber, then look back from the first girder to mark a way home.',
     landmark:'The blue brickwork at Girder Mill is a useful landmark. Follow the legs of the frame down to the millstone and check the ground for loose shafts.',
-    caption:'Girder Mill beyond the edge of a clearing',
+    caption:'3D model of Girder Mill',
     examples:['mill','freight-row','dry-mile']
   },
   {
-    image:'burnt-ridge', detail:'barren',
-    alt:'Stumps, burnt logs and dead brush across a pale ash valley in warm haze.',
+    alt:'Sunlight falls across rippled ash, burnt trunks and a striped pillar in Smoldering Barren.',
     subtitle:'Read the exposed edges of a burnt landscape.',
     intro:'Short blackened trunks break up the ash beds. From a ridge, the first clue to an old yard might be a pair of rails or a line of concrete.',
     terrain:'Patches of ashen depleted dirt and rippled ash interrupt the dark ground. Look for burnt timber, dead brush and the hard edges of slag brick.',
     route:'Scan the ground from a rise. Follow the rails to see where they end, then circle the exposed foundation before crossing the debris.',
     landmark:'At Cinder Railhead, follow the slope of the track toward the striped steel pillars. The broken platform is easier to see from the side.',
-    caption:'Cinder Railhead among charred trunks and ash',
+    caption:'3D model of Cinder Railhead',
     examples:['railhead','kiln-court','foundry']
   }
 ];
@@ -152,21 +150,21 @@ function regionPage(n){
     <div class="breadcrumbs"><a href="#regions" class="next">${icon('back')}Regions &amp; Biomes</a>
     <a href="#region/${slugs[other]}">${regions[other]}${icon('arrow')}</a></div>
     <div class="landscape">
-      <img src="${media('assets/'+g.image+'.webp')}" alt="${g.alt}" width="1720" height="812">
+      <img src="${media('assets/regions/'+slugs[n]+'.webp')}" alt="${g.alt}" width="2047" height="1331">
       <div>
         <div class="eyebrow">${icon(n===1?'trees':'mountain')} Region 0${n}</div>
         <h1 id="region-title">${regions[n]}</h1>
         <p>${g.subtitle}</p>
       </div>
     </div>
-    <div class="picture-credit">Landscape illustration · ${local.length} regional ruins</div>
+    <div class="picture-credit">In-game screenshot · ${local.length} regional ruins</div>
     <div class="region-notes">
       <article><h4>On the horizon</h4><p>${g.intro}</p></article>
       <article><h4>Underfoot</h4><p>${g.terrain}</p></article>
       <article><h4>Finding a route</h4><p>${g.route}</p></article>
     </div>
     <div class="landmark">
-      <img data-src="${media('assets/'+g.detail+'.webp')}" alt="${g.caption}" loading="lazy" width="1260" height="630">
+      <img data-src="${media('assets/sites/'+g.examples[0]+'/site.webp')}" alt="${g.caption}" loading="lazy" width="1056" height="658">
       <div><h4>In the field</h4><h3>${sites.find(s=>s.id===g.examples[0]).name}</h3>
         <p>${g.landmark}</p><a class="next" href="#site/${g.examples[0]}">${icon('cube')}Explore in 3D</a></div>
     </div>
@@ -212,7 +210,7 @@ function projectNotes(){
 function credits(){
   articleContent({id:'credits',title:'Credits & feedback'},`
     <p>Structures by CWI, with block designs from Minecraft, Create, Create Deco, The Factory Must Grow, Create Diesel Generators, Create Connected, Miner’s Delight and other pack contributors.</p>
-    <p>The cover, regional scenes and equipment views use block models and textures from the development pack. The bunker entrance is an example build. The Stargate symbol comes from the Milky Way dialing device model in SGJourney Refreshed. The guide animates real texture frames and moving parts. Lighting and machine operation are previews. Site names are guide labels. Terrain and weathering vary in a world.</p>
+    <p>The two region photos are in-game screenshots from the CWI CurseForge description. The cover, structures and equipment use block models and textures from the development pack. The bunker entrance is an example build. The Stargate symbol comes from the Milky Way dialing device model in SGJourney Refreshed. The guide animates real texture frames and moving parts. Lighting and machine operation are previews. Site names are guide labels. Terrain and weathering vary in a world.</p>
     <p>Type by the Anton, Barlow and IBM Plex projects.</p>
     <p><a href="https://github.com/QIUWH123/Create-Wasteland-Industry-dev/issues" target="_blank" rel="noopener">Report a pack issue</a> or <a href="https://github.com/QIUWH123/cwi-industry/issues" target="_blank" rel="noopener">suggest a guide correction</a>. Include the build you used.</p>`);
 }
@@ -592,8 +590,7 @@ function equipmentViewer(component=false){
   return function show(id,next){
     options=next;
     if(component&&still.dataset.part!==next.part){
-      const {group,material,form}=componentIndex.get(next.part);
-      const name=materials[material]+' · '+componentGroups[group].shapes[form];
+      const name=componentName(componentIndex.get(next.part));
       still.dataset.part=next.part;
       if(!model){
         still.style.width=(100*posterWidths[next.part]/SiteModel.componentSpan)+'cqmin';
@@ -651,6 +648,7 @@ function componentPage(topic,initial){
   const active=componentGroups.map(g=>g.initial);
   // The wheel and the drive retain their own speeds as the reader switches tabs.
   const speed={1:12,2:16};
+  const samples={rock:'deepslate_copper_ore',deposit:'magnetite_deposit'};
   const ratings={1:wheelLimits,2:chainLimits};
   let group=componentIndex.get(initial)?.group??0;
   if(componentIndex.has(initial))active[group]=initial;
@@ -674,20 +672,44 @@ function componentPage(topic,initial){
     glass_pipe:'Use a wrench on a straight pipe to add a window. Rotate the model to see the opening between the two rims.',
     smart_pipe:'The filter sits on the side of the pipe. Turn the model to trace the flow path between the two ends.',
     mechanical_pump:'The middle gear turns around the pipe. Watch the end housings stay in place as the gear spins.',
+    gearbox:'Four shaft ends sit in the same horizontal plane. Rotate the gearbox to see the solid top and bottom.',
+    vertical_gearbox:'The top and bottom shafts connect to a pair of horizontal shafts. Use this layout to carry rotation between floors.',
+    six_way_gearbox:'Each face has a shaft. Turn the model to follow the drive along all three axes.',
+    deposit:'Look for a mineral core framed by dark stone. This rim distinguishes a deposit from ore scattered through rock.',
     chain:'Both cogwheels turn at the same speed. In your build, the cogwheels may have a lower speed limit than the chain.'
   };
+  function picker(id,title,entries,value){
+    return `<div class="part-picker">
+      <label for="pick-${id}">${title}</label>
+      <div class="part-select">
+        <button type="button" data-step="-1" aria-label="Previous option">${icon('back')}</button>
+        <select id="pick-${id}" data-picker="${id}">${Object.entries(entries).map(([k,v])=>
+          `<option value="${k}"${value===k?' selected':''}>${v}</option>`).join('')}</select>
+        <button type="button" data-step="1" aria-label="Next option">${icon('arrow')}</button>
+      </div>
+    </div>`;
+  }
   function controls(){
-    const g=componentGroups[group];
+    const g=componentGroups[group],{form,casing}=componentIndex.get(active[group]);
     const options=Object.entries(g.shapes);
-    const title=group===1?'Cogwheel type':group===3?'Pipe fitting':'Shape';
+    const title=group===1?'Cogwheel type':group===3?'Pipe fitting':group===4?'Gearbox type':'Shape';
     const drive=group===1?'wheel':'chain';
-    root.innerHTML=`${options.length>1?`<h3>${title}</h3>
+    const ore=group===5,deposit=form==='deposit';
+    const label=deposit?'Mineral':ore?'Host rock':'Material';
+    const variants=deposit?depositTypes:g.materials;
+    const switcher=ore?`<div class="choices sample-types" role="group" aria-label="Sample type">
+      <button data-sample="rock" aria-pressed="${!deposit}">Ores in rock</button>
+      <button data-sample="deposit" aria-pressed="${deposit}">Mineral deposits</button>
+    </div>${deposit?'':picker('ore','Ore',oreForms,form)}`:options.length>1?`<h3>${title}</h3>
       <div class="choices shapes" role="group" aria-label="${title}">
         ${options.map(([kind,text])=>`<button data-shape="${kind}">${text}</button>`).join('')}
-      </div>`:''}
-      <h3>Material</h3>
-      <div class="swatches" role="group" aria-label="Material">
-        ${g.materials.map(kind=>`<button data-material="${kind}"><img alt="" width="170" height="144"><span>${materials[kind]}</span></button>`).join('')}
+      </div>`:'';
+    const casingOptions=group===1?picker('casing','Casing',{'':'No casing',...casingNames},casing):'';
+    root.dataset.familyName=['supports','wheels','chains','pipes','gearboxes','ores'][group];
+    root.innerHTML=`${switcher}${casingOptions}
+      <h3>${label}</h3>
+      <div class="swatches" role="group" aria-label="${label}">
+        ${variants.map(kind=>`<button data-material="${kind}"><img alt="" width="170" height="144"><span>${materials[kind]}</span></button>`).join('')}
       </div>
       ${ratings[group]?`<div class="tuning part-speed ${drive}-speed">
         <label for="tune-${drive}Rpm"><span>Shaft speed</span><output for="tune-${drive}Rpm"></output></label>
@@ -708,20 +730,22 @@ function componentPage(topic,initial){
   };
   function update(bookmark=true){
     const part=active[group];
-    const {material,form}=componentIndex.get(part);
+    const {material,form,casing}=componentIndex.get(part);
+    if(group===5)samples[form==='deposit'?'deposit':'rock']=part;
     root.querySelectorAll('[data-shape]').forEach(b=>b.setAttribute('aria-pressed',String(form===b.dataset.shape)));
     root.querySelectorAll('[data-material]').forEach(b=>{
       const k=b.dataset.material;
       b.setAttribute('aria-pressed',String(k===material));
-      const picture=b.querySelector('img'),next=k+'_'+form;
+      const picture=b.querySelector('img'),next=componentKey(k,form,casing);
       if(picture.dataset.part!==next){picture.src=blockPoster(next);picture.dataset.part=next}
     });
-    const driven=group===1||group===2||form==='mechanical_pump';
+    const driven=group===1||group===2||group===4||form==='mechanical_pump';
     runningControls.hidden=!driven;
     runningControls.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.mode==='working')===running)));
     const note=root.querySelector('.part-note');
     const shaftless=form.includes('shaftless');
-    const tip=tips[form]||(shaftless?'Look at the hub from the side. No shaft extends beyond the face of this wheel.':'The shaft passes through the hub and turns with the wheel. Choose a shaftless wheel to compare the center.');
+    const tip=tips[form]||(group===5?'Keep the ore selected and change the host rock to compare the color and grain around it.':
+      casing?'The casing stays still as the wheel turns. Watch the teeth through the gap between the two halves.':shaftless?'Look at the hub from the side. No shaft extends beyond the face of this wheel.':'The shaft passes through the hub and turns with the wheel. Choose a shaftless wheel to compare the center.');
     if(ratings[group]){
       const wheel=group===1,limit=ratings[group][material];
       note.innerHTML=`<strong id="${wheel?'wheel':'chain'}-limit"><span>${wheel?'Cogwheel limit':'Chain limit'}</span><b>${limit} RPM</b></strong><p>${tip}</p>`;
@@ -739,10 +763,28 @@ function componentPage(topic,initial){
     const btn=e.target.closest('[data-family]');if(!btn||group===+btn.dataset.family)return;
     group=+btn.dataset.family;controls();update();
   };
+  root.onchange=e=>{
+    const input=e.target.closest('[data-picker]');if(!input)return;
+    const {material,form,casing}=componentIndex.get(active[group]);
+    active[group]=input.dataset.picker==='casing'?componentKey(material,form,input.value):componentKey(material,input.value,casing);
+    update();
+  };
   root.onclick=e=>{
     const btn=e.target.closest('button');if(!btn)return;
-    const {material,form}=componentIndex.get(active[group]);
-    active[group]=(btn.dataset.material||material)+'_'+(btn.dataset.shape||form);
+    if(btn.dataset.sample){
+      if(btn.getAttribute('aria-pressed')==='true')return;
+      active[group]=samples[btn.dataset.sample];controls();update();
+      root.querySelector('[data-sample][aria-pressed="true"]').focus({preventScroll:true});
+      return;
+    }
+    if(btn.dataset.step){
+      const input=btn.parentNode.querySelector('select'),n=input.length;
+      input.selectedIndex=(input.selectedIndex+Number(btn.dataset.step)+n)%n;
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+      return;
+    }
+    const {material,form,casing}=componentIndex.get(active[group]);
+    active[group]=componentKey(btn.dataset.material||material,btn.dataset.shape||form,casing);
     update();
   };
   runningControls.onclick=e=>{
@@ -1023,6 +1065,7 @@ const chinese=chineseGuide(guideData);
 const languages=new Map([['en',text=>text],['zh-Hans',chinese],...translatedGuides(guideData)]);
 let searchIndex,partIndex;
 const paintLanguageToggle=startGuideLanguage(languages,menu);
+observePictures($('regions'));
 observePictures($('systems'));
 chooseStage(0,true);
 route();

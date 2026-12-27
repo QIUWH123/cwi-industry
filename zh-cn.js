@@ -79,6 +79,83 @@ Blocks & Components|方块与零件
 Blocks & Components. Arrow keys rotate, plus and minus zoom, Home resets.|方块与零件。按方向键旋转，加减键缩放，Home 键复位。
 Block family|方块类别
 Frames & trusses|框架与桁架
+Gearboxes|齿轮箱
+Gearbox type|齿轮箱类型
+Horizontal gearbox|十字齿轮箱
+Vertical gearbox|竖直齿轮箱
+Six-way gearbox|六向齿轮箱
+Casing|机壳
+No casing|无机壳
+Andesite casing|安山机壳
+Brass casing|黄铜机壳
+Industrial casing|工业外壳
+Stainless steel casing|不锈钢机壳
+Previous option|上一个选项
+Next option|下一个选项
+Ores|矿石
+Ore|矿石种类
+Host rock|围岩
+Sample type|样本类型
+Ores in rock|岩层矿石
+Mineral deposits|矿床
+Mineral deposit|矿床
+Mineral|矿物
+Deposit|矿床
+Stone|石头
+Deepslate|深板岩
+Granite|花岗岩
+Diorite|闪长岩
+Andesite|安山岩
+Tuff|凝灰岩
+Basalt|玄武岩
+Claystone|黏土岩
+Schist|片岩
+Gneiss|片麻岩
+Shale|页岩
+Gypsum|石膏
+Limestone|石灰石
+Siltstone|粉砂岩
+Sulfur ore|硫磺矿石
+Quartz ore|石英矿石
+Copper ore|铜矿石
+Coal ore|煤矿石
+Iron ore|铁矿石
+Fluorite ore|氟石矿石
+Redstone ore|红石矿石
+Silver ore|银矿石
+Tin ore|锡矿石
+Gold ore|金矿石
+Diamond ore|钻石矿石
+Emerald ore|绿宝石矿石
+Lapis lazuli ore|青金石矿石
+Zinc ore|锌矿石
+Lead ore|铅矿石
+Nickel ore|镍矿石
+Lithium ore|锂矿石
+Cassiterite|锡石
+Cooperite|硫铂矿
+Chalcocite|辉铜矿
+Magnesite|菱镁矿
+Magnetite|磁铁矿
+Halite|岩盐
+Chromite|铬铁矿
+Pentlandite|镍黄铁矿
+Sphalerite|闪锌矿
+Rutile|金红石
+Hematite|赤铁矿
+Azurite|蓝铜矿
+Malachite|孔雀石
+Petzite|碲金银矿
+Lignite|褐煤
+Sulfur|硫磺
+Bauxite|铝土矿
+Galena|方铅矿
+The casing stays still as the wheel turns. Watch the teeth through the gap between the two halves.|齿轮转动时，机壳保持静止。透过上下两半机壳之间的空隙就能看到轮齿。
+Four shaft ends sit in the same horizontal plane. Rotate the gearbox to see the solid top and bottom.|四个传动杆端口位于同一水平面。转动模型，可以看到封闭的顶面和底面。
+The top and bottom shafts connect to a pair of horizontal shafts. Use this layout to carry rotation between floors.|顶部和底部的传动杆与一对水平传动杆相连，适合在楼层之间传递动力。
+Each face has a shaft. Turn the model to follow the drive along all three axes.|六个面都有传动杆。转动模型，查看动力如何沿三个轴向传递。
+Look for a mineral core framed by dark stone. This rim distinguishes a deposit from ore scattered through rock.|矿床中心露出矿物，四周包着一圈深色岩石。普通矿石的矿物则零散地分布在岩石中。
+Keep the ore selected and change the host rock to compare the color and grain around it.|选定一种矿石，切换围岩，对比矿物周围岩石的颜色和纹理。
 Cogwheels|齿轮
 Chains|锁链
 Frame|框架
@@ -181,8 +258,8 @@ Canisters|储罐
 Canister|储罐
 `);
  const areas=[
-  ['岩谷两侧立着光秃的树木，倒伏的灰烬原木横卧在贫瘠泥土上。','沿着灰烬树林间的空隙前行。','远看，钢柱很像一棵光秃的树。仔细看树干之间有没有交叉斜撑，或是笔直延伸的栈道。','谷底铺着贫瘠泥土。走出成片的灰烬树林，就能看到倒木、散落的卵石和露出地面的灰烬石。','选一丛树当路标。沿空地边缘走，越过倒木观察前方。走到第一根钢梁时回头看一眼，记住回去的路。','Girder Mill 的蓝砖是个醒目的路标。沿支架向下找到石磨，再看看附近地面上有没有散落的传动杆。','空地边缘外的Girder Mill'],
-  ['暖色薄雾下，浅灰色山谷里散布着树桩、焦木和枯灌木。','从焦土上露出的轮廓寻找遗迹。','一截截焦黑的树干从灰烬中冒出。从山脊上望去，你最先发现的可能是两道铁轨，或是一排混凝土。','深色地面上间或露出灰烬贫瘠泥土和波纹状的积灰。寻找烧焦的木料、枯灌木和棱角分明的矿渣砖。','先从高处扫视地面，再沿铁轨走到尽头。穿过废墟之前，先绕裸露的地基走一圈。','在Cinder Railhead，沿斜坡上的轨道走向带条纹的钢柱。从侧面更容易看清残破的站台。','焦木与灰烬间的 Cinder Railhead']
+  ['远山下，浅色岩层横穿山坡。','沿裸露的岩层一路下到谷底。','远看，钢柱很像一棵光秃的树。仔细看树干之间有没有交叉斜撑，或是笔直延伸的栈道。','谷底铺着贫瘠泥土。走出成片的灰烬树林，就能看到倒木、散落的卵石和露出地面的灰烬石。','选一丛树当路标。沿空地边缘走，越过倒木观察前方。走到第一根钢梁时回头看一眼，记住回去的路。','Girder Mill 的蓝砖是个醒目的路标。沿支架向下找到石磨，再看看附近地面上有没有散落的传动杆。','Girder Mill 的 3D 模型'],
+  ['阳光照在起伏的灰烬、焦木和带条纹的立柱上。','从焦土上露出的轮廓寻找遗迹。','一截截焦黑的树干从灰烬中冒出。从山脊上望去，你最先发现的可能是两道铁轨，或是一排混凝土。','深色地面上间或露出灰烬贫瘠泥土和波纹状的积灰。寻找烧焦的木料、枯灌木和棱角分明的矿渣砖。','先从高处扫视地面，再沿铁轨走到尽头。穿过废墟之前，先绕裸露的地基走一圈。','在Cinder Railhead，沿斜坡上的轨道走向带条纹的钢柱。从侧面更容易看清残破的站台。','Cinder Railhead 的 3D 模型']
  ];
  areas.forEach((row,i)=>['alt','subtitle','intro','terrain','route','landmark','caption'].forEach((k,j)=>copy.set(regionGuides[i+1][k],row[j])));
  const stages=[
@@ -215,8 +292,8 @@ Getting started|安装指南
 Regions & Biomes|区域与生物群系
 Region 01|区域 01
 Region 02|区域 02
-Broken ash groves and fallen trunks interrupt the depleted soil. Look for the straight edges of girders among the stumps and the remains of raised walkways.|贫瘠的土地上散落着枯树和倒木。留意树桩间笔直的钢梁，顺着它们就能找到高架步道的遗迹。
-Burnt logs and dead brush blend into the ash. Striped pillars, metal railings and pale concrete stand out even where most of a yard has collapsed.|焦黑的原木和枯灌木几乎与灰烬融为一体。即使厂区大半已经坍塌，带条纹的立柱、金属栏杆和浅色混凝土依然醒目。
+Pale seams of rock cut through the hills. Down in the valleys, look for the straight lines of steel walkways between the ash trees.|浅色岩层穿过起伏的山坡。走进谷地，留意灰烬树林间笔直的钢制栈道。
+Charred trunks rise from rippled ash. A striped pillar or a section of rail can mark the edge of a buried factory yard.|焦黑的树干从波纹状的积灰中探出。带条纹的立柱或一截铁轨，可能就是尘封厂区的边界。
 Browse sites|查看建筑
 On the horizon|远处的地标
 Underfoot|地表特征
@@ -323,7 +400,7 @@ This is a story overview. Check your build’s quest book for playable milestone
 Back to progression|返回游戏进程
 Credits & feedback|鸣谢与反馈
 Structures by CWI, with block designs from Minecraft, Create, Create Deco, The Factory Must Grow, Create Diesel Generators, Create Connected, Miner’s Delight and other pack contributors.|建筑由 CWI 团队设计。方块来自 Minecraft、Create、Create Deco、The Factory Must Grow、Create Diesel Generators、Create Connected、Miner’s Delight 及其他整合包贡献者。
-The cover, regional scenes and equipment views use block models and textures from the development pack. The bunker entrance is an example build. The Stargate symbol comes from the Milky Way dialing device model in SGJourney Refreshed. The guide animates real texture frames and moving parts. Lighting and machine operation are previews. Site names are guide labels. Terrain and weathering vary in a world.|封面、区域场景和设备展示采用开发版的方块模型与材质。地堡入口为示例建筑，星门图标取自 SGJourney Refreshed 的银河系拨号器模型。指南使用实际材质帧和活动部件制作动画。光照和机器运转仅供预览。建筑名称由指南拟定，游戏中的地形和风化效果会有所不同。
+The two region photos are in-game screenshots from the CWI CurseForge description. The cover, structures and equipment use block models and textures from the development pack. The bunker entrance is an example build. The Stargate symbol comes from the Milky Way dialing device model in SGJourney Refreshed. The guide animates real texture frames and moving parts. Lighting and machine operation are previews. Site names are guide labels. Terrain and weathering vary in a world.|两个区域的实景截图均来自 CWI 的 CurseForge 介绍页。封面、建筑和设备展示采用开发版的方块模型与材质。地堡入口为示例建筑，星门图标取自 SGJourney Refreshed 的银河系拨号器模型。指南使用实际材质帧和活动部件制作动画。光照和机器运转仅供预览。建筑名称由指南拟定，游戏中的地形和风化效果会有所不同。
 Type by the Anton, Barlow and IBM Plex projects.|字体来自 Anton、Barlow 和 IBM Plex 项目。
 Report a pack issue|反馈整合包问题
 or|或
@@ -462,7 +539,7 @@ First cycle complete. Send the cracked lockbox through all three presses again.|
  const patterns=[
    [/^(\d+) seconds$/,"$1 秒"],
    [/^View all (\d+) structures$/,'查看全部 $1 处建筑'],
-   [/^Landscape illustration · (\d+) regional ruins$/,'区域示意图 · $1 处遗迹'],
+   [/^In-game screenshot · (\d+) regional ruins$/,'游戏实景截图 · $1 处遗迹'],
    [/^(\d+) pumps?$/,'$1 个泵'],
    [/^([\d,]+) mB every 40 ticks$/,'每 40 游戏刻抽取 $1 mB'],
    [/^Pump load at this speed is ([\d,]+) SU\.$/,'当前转速下泵的应力负载为 $1 SU。'],

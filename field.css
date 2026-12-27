@@ -115,9 +115,10 @@ h1{font:400 clamp(76px,6.6vw,114px)/1.035 var(--stamp);color:#efeee7;text-transf
 .regions{grid-template-columns:1fr 1fr}
 
 .region{isolation:isolate;position:relative;padding:clamp(24px,2.6vw,42px);background-size:cover;background-position:68% center;display:flex;flex-direction:column;align-items:flex-start}
-.fl{background-image:url("assets/forsaken.webp")}
-.sb{background-image:url("assets/barren.webp")}
-.region::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#17191aef 0%,#191a1bc2 45%,#14151733),linear-gradient(0deg,#151516a1,transparent)}
+/* Keep the framing strip of the source capture outside the card. */
+.region-photo{position:absolute;z-index:-2;inset:-4% 0 0;width:100%;height:104%;object-fit:cover;object-position:55% 58%}
+.sb .region-photo{object-position:72% 58%}
+.region::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#101214db,#12141694 54%,#1012140f 95%),linear-gradient(0deg,#1215168c,#12151630 58%,transparent)}
 .region h3{font-size:clamp(32px,2.8vw,46px);margin:14px 0}
 .region p{max-width:27em;margin-bottom:26px;line-height:1.5;color:#e0e1e1;text-wrap:pretty}
 .region-guide::after{content:"";position:absolute;inset:0}
@@ -448,7 +449,7 @@ dd{font:500 18px var(--mono);margin-top:5px}
 .hero h1{font-size:clamp(60px,5.9vw,105px);line-height:1.065}
 #regions .section-head::after,#progression .section-head::after,#systems .section-head::after{content:"";flex:1;height:1px;background:var(--rule)}
 .subject,.journey{border:1px solid #494c4e;border-radius:3px;overflow:hidden;background:#232629;transition:border-color .2s}
-.landscape img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .52s cubic-bezier(.25,.65,.35,1)}
+.landscape img{position:absolute;inset:-4% 0 0;width:100%;height:104%;object-fit:cover;object-position:50% 56%;z-index:-2;transition:transform .52s cubic-bezier(.25,.65,.35,1)}
 .landscape::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#101213f5,#15171990 34%,transparent 75%)}
 .subject{display:flex;flex-direction:column;background:var(--grid),radial-gradient(ellipse at center 32%,#3c4042,#25272a 76%);background-size:24px 24px,24px 24px,100% 100%}
 .drawing{width:100%;height:clamp(130px,12.5vw,186px);object-fit:contain;padding:12px 10px;filter:drop-shadow(0 8px 5px #0c0d0d66);transition:transform .28s}
@@ -492,7 +493,7 @@ dd{font:500 18px var(--mono);margin-top:5px}
 .region-notes h4,.landmark h4{font-size:13px;margin-bottom:10px}
 .region-notes p,.landmark p{color:#d2d3d3;line-height:1.56;text-wrap:pretty}
 .landmark{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);background:#232628;border:1px solid var(--rule);align-items:center;margin-bottom:46px}
-.landmark img{width:100%;height:100%;object-fit:cover;min-height:260px}
+.landmark img{width:100%;height:100%;object-fit:contain;min-height:260px;max-height:325px;padding:20px;background:radial-gradient(ellipse at center,#404347,#222527)}
 .landmark>div{padding:clamp(22px,3vw,46px)}
 .landmark h3{font-size:clamp(29px,2.4vw,39px);margin-bottom:12px}
 .landmark .next{margin-top:12px}
@@ -530,6 +531,9 @@ dd{font:500 18px var(--mono);margin-top:5px}
   .landmark{grid-template-columns:minmax(0,1fr);margin-bottom:32px}
   .landmark img{height:auto;min-height:0}
   .landscape{aspect-ratio:auto;min-height:340px}
+  .landscape::after{background:linear-gradient(0deg,#101214ee 0%,#121416a8 45%,#12141650 74%,transparent)}
+  .landscape .eyebrow{color:#ffcc67;text-shadow:0 1px 4px #111}
+  .region::before{background:linear-gradient(90deg,#121416d0,#14161850),linear-gradient(0deg,#101214ac,#12141640)}
   .route{padding:0 7px}
   .route button{font-size:15px}
   .phase{display:grid;grid-template-columns:21% 1fr;gap:4px 15px;padding:23px 19px 15px;align-items:start}
@@ -835,7 +839,42 @@ html:is(:lang(de),:lang(fr),:lang(es)) .hero h1{font-size:min(5.2vw,94px)}
 
 .district-links{display:flex;gap:6px 24px;flex-wrap:wrap}.district-links .next{min-height:38px}
 
-.component-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.component-tabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:16px 0}
+.component-tabs button{flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere;text-wrap:balance;font-size:15px;padding:7px 4px}
+.component-tabs+ .components{margin-top:18px}
+.part-picker{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:14px;margin-bottom:17px}
+.part-picker label{font:600 22px/1.2 var(--narrow)}
+.part-select{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:stretch;border:1px solid #595c5f;border-radius:3px;background:#1b1e20}
+.part-select button,.part-select select{min-height:40px;color:var(--white);background:transparent;cursor:pointer;border:0}
+.part-select button{display:grid;place-items:center;color:var(--amber)}
+.part-select button:hover{background:#343639}
+.part-select svg{width:19px;height:19px}
+.part-select select{min-width:0;padding:4px 8px;font:600 16px/1.2 var(--body);border-inline:1px solid #454749;border-radius:0;text-align:center;color-scheme:dark}
+.part-select select option{background:#1c2022;color:var(--white)}
+.components .sample-types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 16px}
+.components .sample-types button{min-height:44px;padding:8px 4px;font-size:16px}
+.components [data-family-name="gearboxes"] .swatches{grid-template-columns:1fr 1fr}
+.components [data-family-name="gearboxes"] .shapes button:last-child{grid-column:1/-1}
+.components [data-family-name="ores"] .swatches button{min-width:0;padding:5px;gap:5px;flex-wrap:nowrap;justify-content:flex-start;text-align:left}
+.components [data-family-name="ores"] .swatches img{width:37px;height:34px}
+.components [data-family-name="ores"] .swatches span{font-size:14px}
+.components [data-family-name="wheels"] .shapes{margin-bottom:14px}
+@media(max-width:780px){
+  .component-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .component-tabs button{flex-direction:row;justify-content:flex-start;font-size:13px;text-align:left}
+  .part-picker{gap:8px}
+  .part-picker label{font-size:20px}
+}
+@media(max-width:515px),(min-width:781px) and (max-width:995px){
+  .components [data-family-name="ores"] .swatches button{flex-direction:column;justify-content:center;text-align:center}
+  .components [data-family-name="ores"] .swatches span{font-size:13px}
+  .part-select{grid-template-columns:34px minmax(0,1fr) 34px}
+  .part-select select{padding:4px 2px;font-size:14px}
+}
+@media(max-width:460px){
+  .part-picker{grid-template-columns:minmax(0,1fr)}
+  .components .sample-types button{font-size:14px}
+}
 .component-tabs img{width:65px;height:52px}
 .components .experiment{min-width:0}
 .components .machine-picture{container-type:size;height:clamp(270px,39vh,398px)}

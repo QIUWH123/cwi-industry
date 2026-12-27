@@ -276,6 +276,17 @@ const Workshop=(()=>{
     // Only the pump's cog rotates around Z. Display wheels turn on vertical shafts.
     const axis=key.endsWith('_mechanical_pump')?'gear':'shaft';
     const groups=part.rotor?[[axis,.5,.5,.5,part.rotor]]:[];
+    // View a south-driven box in the Y state, or the X state for the vertical box.
+    // Create's opposing half-shafts counter-rotate. CWI JS uses the same signs
+    // for its six-way Y state. In this projection +Y uses the X/Z coordinate pair.
+    if(part.ports){
+      const shafts={south:['gear',1],north:['gear',-1],east:['portX',-1],
+        west:['portX',1],up:['shaft',1],down:['shaft',-1]};
+      for(const [port,ids] of Object.entries(part.ports)){
+        const [type,sign]=shafts[port];
+        groups.push([type,.5,.5,.5,ids,sign]);
+      }
+    }
     return {verts,levels:1,layers:Uint32Array.of(size),live:{groups},illuminate:()=>false};
   }
 
@@ -304,21 +315,22 @@ const Workshop=(()=>{
       if(live.move&&step)live.move(buffer,step);
       let dirty=relit;
       if(relit&&buffer!==verts)buffer.set(verts.subarray(0,count*20));
-      for(const [type,x,y,z,ids] of groups){
+      for(const [type,x,y,z,ids,sign=1] of groups){
         for(const i of ids){
           if(i>=count)continue;
           let cx=x,cy=y,cz=z;
-          const j=i*20,axis=(type==='engine'||type==='gear')?2:1;
-          let theta=angle;
+          const j=i*20,first=type==='portX'?1:0,last=(type==='engine'||type==='gear')?1:2;
+          let theta=angle*sign;
           if(type==='plate'){
             theta=elapsed*Math.PI/20000;
             cx=(base[j]+base[j+10])/1024;cz=(base[j+2]+base[j+12])/1024;
           }
           const a=Math.cos(theta),b=Math.sin(theta);
+          const h=(first?cy:cx)*512,v=(last===1?cy:cz)*512;
           for(let f=j;f<j+20;f+=5){
-            const dx=base[f]-cx*512,dn=base[f+3-axis]-(axis===2?cy:cz)*512;
-            buffer[f]=Math.round(cx*512+dx*a-dn*b);
-            buffer[f+3-axis]=Math.round((axis===2?cy:cz)*512+dx*b+dn*a);
+            const dx=base[f+first]-h,dn=base[f+last]-v;
+            buffer[f+first]=Math.round(h+dx*a-dn*b);
+            buffer[f+last]=Math.round(v+dx*b+dn*a);
           }
           dirty=true;
         }

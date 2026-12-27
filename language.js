@@ -21,6 +21,8 @@ function guideSearchIndex(rows,languages,{sites,milestones,regionGuides:areas,eq
     areas.slice(1).forEach((area,i)=>add('#region/'+slugs[i+1],translate(area.terrain)));
     for(const g of componentGroups){
       const words=[g.title,...g.materials.map(k=>materials[k]),...Object.values(g.shapes)].map(translate);
+      if(g.shapes.cogwheel)words.push(...Object.values(casingNames).map(translate));
+      if(g.shapes.deposit)words.push(...depositTypes.map(k=>translate(materials[k])),translate('Host rock'),translate('Mineral deposits'));
       add('#system/components/'+g.initial,...words,translate('Blocks & Components'));
       add('#system/components',...words);
     }
@@ -44,8 +46,8 @@ function partQuery(text){
 }
 function partSearchIndex(languages){
   const aliases=new Map();
-  for(const [key,{group,material,form}] of componentIndex){
-    const fullName=materials[material]+' · '+componentGroups[group].shapes[form];
+  for(const [key,spec] of componentIndex){
+    const {group,material,form,casing}=spec,fullName=componentName(spec);
     const row=[fullName,'Blocks & Components','#system/components/'+key];
     const add=query=>aliases.set(partQuery(query),row);
     add(key);
@@ -53,7 +55,17 @@ function partSearchIndex(languages){
     add(id);add(id.split(':')[1]);add(en);add(zh);
     for(const [lang,translate] of languages){
       const metal=translate(materials[material]),shape=translate(componentGroups[group].shapes[form]);
+      if(casing){
+        const housing=translate(casingNames[casing]);
+        add(metal+' '+shape+' '+housing);add(housing+' '+metal+' '+shape);
+        continue;
+      }
       add(metal+' '+shape);add(shape+' '+metal);
+      if(form==='deposit'){
+        add(metal+' '+translate('Deposit'));
+        if(!oreTypes.includes(material))add(metal);
+      }
+      if(material==='stone'&&form.endsWith('_ore'))add(shape);
       const join={de:'aus',fr:'en',es:'de'}[lang];
       if(join)add(shape+' '+join+' '+metal);
     }
