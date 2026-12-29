@@ -11,6 +11,8 @@ function chineseGuide({sites,regions,regionGuides,milestones,equipment,gases}){
  // These are guide titles. Keep the machine-readable IDs and shared URLs stable.
  const packName='机械动力：废土工业';
  const titles={
+   "cold-rinse":"冷水浴场",
+   "red-ticket":"红色取样单",
    "freight-row":"货运街区",
    "kiln-court":"窑炉大院",
    "dry-mile":"旱途水塔",
@@ -32,13 +34,15 @@ function chineseGuide({sites,regions,regionGuides,milestones,equipment,gases}){
  copy.set('Create Wasteland','机械动力');
  copy.set('Industry','废土工业');
  const ruins={
+   "cold-rinse":["工人浴室", "工人把沾满灰尘的装备留在蓝色雨棚下，洗净后从白门离开。排水沟上方还悬着四根钢管。", "从蓝色雨棚下进去，沿着一排挂钩走过木篮，绕到储物柜后面就能进入冲洗区。", "透过破损的天窗找一找工具箱。沿地面的排水格栅走，就能回到白门一侧的出口。"],
+   "red-ticket":["矿石化验室", "一袋袋矿石送到红色雨棚下。工人把矿样从小窗递到里间，交给同伴研磨、焙烧。", "从破损的收料窗口出发，沿柜台走过砂轮，就能看到两座已经熄火的炉膛。", "工具箱就在样品台后面。沿着当年运送矿袋的通道就能走出化验室。"],
    "freight-row":["货运区", "门房前的黄线一直延伸到汽车衡。地磅后方，理货室和修理车间之间还架着一条断开的运料廊。", "从折断的栏杆旁进场，沿黄线上坡，再登上理货室的楼梯俯瞰道路。", "把可见层数调到五层，找一找运料廊的断口。院子里的缺口通往地磅下方。"],
    "kiln-court":["窑炉区", "窑炉旁立着一排浅色过滤塔。料斗破裂后，物料洒满了筛分车间外的院子。", "沿中央通道穿过过滤塔下方。可以走左侧楼梯，也可以绕过窑炉前往另一端的出口。", "从上方观察粉尘从窑室通往集尘器的路径。最高的几座塔只剩空壳。"],
    "dry-mile":["水塔", "高架水箱曾靠重力给路边的水槽供水。如今水箱已经干涸，断裂的立管悬在下方。", "沿磨损的道路经过水槽，站在残梯旁，透过桁架向上看。", "逐层降低高度，露出水箱底板。阀壳还在，这里却已无水可取。"],
    "shift-change":["门房", "断裂的栏杆旁有一间蓝砖小屋，工人们曾在这里打卡。", "从栏杆断口走过，旁边另有一扇门通往玻璃后的值班室。", "两块并排的活板门是柜门。留意靠墙的木桶。在货运街区的入口也能见到这座岗亭。"],
    "dead-weight":["汽车衡", "货运街区的地磅下藏着一套齿轮机构，表面铺着铁板。", "沿斜坡登上格栅。秤台旁的缺口通往两格高的检修通道。", "剖开秤台就能看到三只钢齿轮。地磅只随货运街区一同生成。"],
    "white-lung":["集尘器", "窑炉大院的检修通道上方矗立着一排白色空心塔。透过外壳的缺口可以看到锈迹。", "从集尘器下方穿过。楼梯通向工具桶，对面的缺口通向材料库。", "把剖面降到白色外壳下方，查看里面生锈的机械外壳。这组集尘塔只在窑炉大院生成。"],
- 'last-lift':['维修车间','工人曾从带警示条纹的装卸口运入磨损的传动杆。机器早已不见，吊具还悬在空荡荡的机座上方。','从两块警示牌之间进入。越过铁链望向西墙，灯笼照亮了两只钢齿轮的轮齿。','通道一直延伸到坍塌的零件库后方。切到剖视，看看两扇门之间的通道。沿着砖墙还能找到几段残留的管道。'],
+   "last-lift":["维修车间", "工人曾从带警示条纹的装卸口运入磨损的传动杆。机器早已不见，吊具还悬在空荡荡的机座上方。", "从两块警示牌之间进入。越过铁链望向西墙，灯笼照亮了两只钢齿轮的轮齿。", "货运街区里有一间较小的维修车间。要放置完整版，请在开发版中进入已开启作弊的测试世界，运行以下指令。"],
  railhead:['铁路侧线','两条短轨沿坡道通向钢制站台。边缘的铁柱涂着醒目的条纹，隔着飞灰也能辨认。','顺着铁轨上坡，转动模型看看条纹立柱后方。从这里能看出装卸平台的地板已经所剩无几。','钢板和矿渣砖垫高了路基。切到俯视，沿着焦黑地面上的残轨看过去。'],
  ironworks:['工业场地','两条铁制栈道将遍布碎矿渣砖的场地分隔开来。中间的空地曾用来搬运重物。','从宽阔的泥地出发，沿着钢梁走到栈道楼梯，再绕过较高的残墙，就能找到另一处作业区。','从上方看，小型机械紧靠钢架，而传动杆和管道则一堆堆散落在场地各处。'],
  mill:['磨坊','高耸的梁柱下，石磨和损坏的传动装置还在原处。边缘的蓝砖让这座小磨坊格外显眼。','找到贴砖的墙，沿头顶的横梁望去。把视角降到栈道下方，就能看到地面的钢齿轮和管道。','齿轮的位置标出了当年的动力传递路线。观察它们之间的空隙，想象传动杆是怎样把磨坊连起来的。'],
@@ -243,6 +247,9 @@ Large crank wheel|大型曲柄轮
 Concrete|混凝土
 Aluminum casings|铝机壳
 Wooden basket|木篮
+Valve handle|阀门手柄
+Grindstone|砂轮
+Tool chest|工具箱
 Cast iron frames|铸铁框架
 Steel pipe|钢管
 Barrels|桶
@@ -287,7 +294,7 @@ Language|语言
 Show navigation|打开导航
 Close navigation|关闭导航
 Cross the ash fields, rebuild your industry and piece together the Stargate.|穿越灰烬覆盖的荒原，重建工业，组装星门。
-Get 1.21.1 alpha|下载 1.21.1 Alpha 版
+Get 0.5.0 Beta Fix|下载 0.5.0 Beta 修复版
 Getting started|安装指南
 Regions & Biomes|区域与生物群系
 Region 01|区域 01
@@ -317,8 +324,7 @@ Structure archive|建筑图鉴
 Filter structures by region|按区域筛选建筑
 All sites|全部区域
 All structures|全部建筑
-These models show the regional ruins before terrain and weathering change them. Last Lift is a proposed workshop. The guide uses its own names for the sites.|模型展示的是地形和风化处理前的区域遗迹。Last Lift 是一座提案中的车间。建筑名称由本指南拟定。
-Proposal|提案
+Terrain and weathering change how these ruins look in the world. The full Last Lift workshop is available by command only.|地形和风化会改变遗迹在世界中的外观。完整版的「最后一次吊装」维修车间只能通过指令放置。
 About CWI|关于 CWI
 Build a working factory among the remains of the last one.|在旧厂的废墟上，让工厂重新运转。
 Create Wasteland Industry is a Minecraft modpack built around Create. Recover parts from industrial sites, route fluids and connect machines into a production line.|Create Wasteland Industry 是一款以 Create 为核心的 Minecraft 整合包。你可以在工业遗迹中回收零件，铺设流体管道，将机器连成生产线。
@@ -330,12 +336,12 @@ What’s the world like in CWI?|CWI 的世界是什么样的？
 Each region has its own terrain and industrial ruins. In Forsaken Land, old mills stand among groves of ash trees and moss covers patches of stonework. In the Smoldering Barren, stretches of rail cross scorched ground and end at broken loading platforms.|每个区域都有独特的地形和工业遗迹。Forsaken Land 的灰烬树林间矗立着旧磨坊，石墙上零星长着苔藓。Smoldering Barren 的铁轨穿过焦土，尽头是破败的装卸平台。
 Where can I get the modpack?|在哪里下载整合包？
 For this guide, download|本指南对应的版本是
-CWI 0.5 alpha for Minecraft 1.21.1|适用于 Minecraft 1.21.1 的 CWI 0.5 Alpha
+CWI 0.5.0 Beta Fix for Minecraft 1.21.1|适用于 Minecraft 1.21.1 的 CWI 0.5.0 Beta 修复版
 . It requires NeoForge and Java 21. For Minecraft 1.20.1, use the|。请使用 NeoForge 和 Java 21。若要玩 Minecraft 1.20.1，请下载
 Credits|鸣谢
 Back to top|回到顶部
 Structure viewer|建筑查看器
-Proposed workshop|车间提案
+Manual placement only|仅限手动放置
 Development template|开发版模板
 Copy section reference|复制章节标识
 Copy link|复制链接
@@ -406,7 +412,7 @@ Report a pack issue|反馈整合包问题
 or|或
 suggest a guide correction|提交指南勘误
 . Include the build you used.|。请注明使用的版本。
-These steps cover CWI 0.5 alpha for Minecraft 1.21.1 on NeoForge. The 3D previews show the latest development build, so some blocks may look different in the alpha.|以下步骤适用于《机械动力：废土工业》0.5 Alpha 版（Minecraft 1.21.1，NeoForge）。3D 预览使用最新开发版的模型和贴图，部分方块的外观可能与 Alpha 版有所不同。
+CWI 0.5.0 Beta Fix runs on Minecraft 1.21.1 with NeoForge. The 3D previews use the development build, so some structures and textures may differ from this download.|CWI 0.5.0 Beta 修复版适用于 Minecraft 1.21.1 和 NeoForge。3D 预览取自开发版，部分建筑和材质可能与下载版本不同。
 Choose your build|选择版本
 older Forge beta|旧版 Forge Beta
 . For installation help, visit|。安装遇到问题时，请前往

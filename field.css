@@ -192,6 +192,7 @@ dialog::backdrop{background:#08090ad9;backdrop-filter:blur(6px)}
 .site-info h2,.entry h2{font-size:clamp(35px,3vw,50px);letter-spacing:.012em}
 .site-info h2{margin:14px 0 8px}
 .site-info .location{gap:8px}
+.site-info .place-command{display:block;margin-top:10px;padding:10px 12px;border-left:2px solid #ab853e;background:#191b1c;color:#ffcd78;font:500 13px/1.55 Plex,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .status{letter-spacing:.055em;font-size:11px;color:var(--amber);margin-bottom:17px}
 .stats{display:grid;grid-template-columns:1.4fr 1fr;margin-top:22px;border-block:1px solid var(--rule);padding:16px 0}
 .stats div+div{padding-left:20px;border-left:1px solid var(--rule)}
