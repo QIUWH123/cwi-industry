@@ -8,6 +8,35 @@ function chineseGuide({sites,regions,regionGuides,milestones,equipment,gases}){
      copy.set(english,chinese);
    }
  }
+ lines(`
+Cinema|影院
+CWI Cinema|CWI 影院
+7 films|7 部短片
+Watch trailer|观看预告片
+Trailer|预告片
+Long Roads|漫漫长路
+Field Notes|荒野手记
+Play film|播放短片
+Previous film|上一部
+Next film|下一部
+The film couldn’t load.|视频加载失败。
+Try again|重试
+Open video|打开视频
+What Survived|幸存之物
+Bread for the Road|留给过路人的面包
+The Last Torch|最后一支火把
+Night Freight|夜行货列
+One Tank Short|还差一个储罐
+The Bell Below|地底钟声
+The Fourth Piece|第四块陶片
+Seven cave carrots. Six to eat, one to plant. Outside the bunker, even the soil is dead.|七根洞穴胡萝卜。六根充饥，一根留着种。可走出地堡才发现，连土都死了。
+A stranger left bread by the road. Can I grow enough wheat in the ash to leave a loaf for the next traveller?|陌生人在路边给我留了面包。灰烬里能长出足够的小麦，让我也给下一个过路人留一条吗？
+A steel bridge will get me across the ravine. Then I draw the night shift.|有了钢桥，我就能穿过峡谷了。偏偏这时轮到我上夜班。
+Eight buckets of biodiesel, a dark lighthouse and one last train across the bay.|八桶生物柴油，一座熄灭的灯塔，还有最后一班穿越海湾的列车。
+The fuel line needs a tank. All I have is one cracked block of glass and one cloudy one.|供油管线上还差一个储罐。手里只有两块玻璃，一块开裂，一块浑浊。
+A bell rings underground. I follow it down, keeping the torches on my right.|钟声从地底传来。我循声往下走，沿途把火把插在右手边。
+A pickaxe, a sheaf of wheat and a map. The last piece of the pot is still buried in Kiln Court.|一把镐、一捆小麦和一张地图。最后一块陶片还埋在窑炉大院。
+`);
  // These are guide titles. Keep the machine-readable IDs and shared URLs stable.
  const packName='机械动力：废土工业';
  const titles={

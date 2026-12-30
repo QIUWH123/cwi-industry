@@ -26,6 +26,7 @@ function guideSearchIndex(rows,languages,{sites,milestones,regionGuides:areas,eq
       add('#system/components/'+g.initial,...words,translate('Blocks & Components'));
       add('#system/components',...words);
     }
+    for(const f of films)add(filmURL(f),translate('Cinema'),translate('7 films'),translate(f.line));
     add('#about',translate('Create Wasteland Industry'));
     add('#system/gas',...gases.map(g=>translate(g.name)),...gasSources.map(k=>translate(equipment[k][2])));
     add('#system/heat',translate('Blast furnace'),translate('Reinforcement'),translate('Heater'));

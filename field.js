@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id);
 const icons={
+  cinema:'M3 4h18v16H3zM7 4v16M17 4v16M7 12h10M3 8h4m-4 4h4m-4 4h4M17 8h4m-4 4h4m-4 4h4',
   play:'M8 4v16l12-8Z',pause:'M8 5v14m8-14v14',
   search:'M17 17l5 5M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0Z',
   menu:'M3 5h18M3 12h18M3 19h18', down:'M12 3v18m-7-7 7 7 7-7',up:'M12 21V3m-7 7 7-7 7 7',
@@ -233,6 +234,17 @@ document.addEventListener('click',e=>{
     $('main').focus({preventScroll:true});
     return;
   }
+  const movie=films.find(f=>filmURL(f)===a.hash);
+  if(movie){
+    // Keep the user's click through play(), including mobile Safari.
+    e.preventDefault();
+    if(!current){
+      lastFocus=a.closest('dialog')?document.querySelector('[data-search]'):a;
+      returnHash=location.hash||'#overview';
+    }
+    if(location.hash!==a.hash)history[current?'replaceState':'pushState'](null,'',a.hash);
+    showFilm(movie,true);return;
+  }
   if(a.hash===location.hash){e.preventDefault();route(true)}
   if(/^#(site\/|system\/|start$|credits$|project$)/.test(a.hash)&&!current){
     lastFocus=a.closest('dialog')?document.querySelector('[data-search]'):a;
@@ -243,6 +255,7 @@ window.addEventListener('scroll',setNav,{passive:true});
 window.addEventListener('resize',setNav);
 function modal(dialog,html) {
   if(dispose){dispose.abort();dispose=null}
+  if($('screening').open&&dialog!==$('screening'))$('screening').close();
   if($v.open&&dialog!==$v)$v.close();
   if($a.open&&dialog!==$a)$a.close();
   dialog.innerHTML=html;
@@ -253,6 +266,7 @@ function modal(dialog,html) {
 }
 function hideModal(){
   if(dispose){dispose.abort();dispose=null}
+  if($('screening').open)$('screening').close();
   if($v.open)$v.close();
   $v.classList.remove('expanded');
   if($a.open)$a.close();
@@ -260,14 +274,16 @@ function hideModal(){
   document.title=pageTitle();
 }
 function exitModal(){
-  const target=returnHash||(archive?'#archive':activeRegion?'#region/'+slugs[activeRegion]:'#overview');
+  const directFilm=$('screening').open&&!returnHash;
+  const target=directFilm?'#cinema':returnHash||(archive?'#archive':activeRegion?'#region/'+slugs[activeRegion]:'#overview');
   history.replaceState(null,'',target);hideModal();
   document.documentElement.classList.remove('direct');
+  if(directFilm){route(true);document.querySelector('.film-feature').focus({preventScroll:true});return}
   if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});
   else if(lastFocus?.dataset.id)document.querySelector('[data-id="'+lastFocus.dataset.id+'"]')?.focus({preventScroll:true});
   lastFocus=null;returnHash='';setNav();
 }
-for(const d of [$v,$a,$s]){
+for(const d of [$v,$a,$s,$('screening')]){
   const close=()=>d===$s?d.close():exitModal();
   d.addEventListener('cancel',e=>{e.preventDefault();close()});
   let outside=false;
@@ -1004,6 +1020,8 @@ const findList=[
   ...[1,2].map(i=>[regions[i],'Region','#region/'+slugs[i],'biome '+regionGuides[i].terrain]),
   ...milestones.map(([title,body],i)=>[document.querySelector('[data-stage="'+i+'"]').textContent,'Progression','#progression/'+(i+1),title+' '+body]),
   ...machines.map((name,n)=>[name,'Special machine','#system/special/'+machineLinks[n],'special machines']),
+  ['CWI Cinema','Cinema','#cinema','cinema movies films videos trailers'],
+  ...films.map(f=>[f.title,f.series,filmURL(f),'cinema video films '+f.line]),
   ['All structures','Archive','#archive','all sites structures ruins 3d'],
   ['Credits & feedback','Guide','#credits','issues corrections'],
   ['About CWI','Guide','#about','discord github repository source code modpack versions world generation terrain wasteland']
@@ -1045,6 +1063,11 @@ function route(jump=false){
   if(area==='system'&&key==='special'&&part==='2'){history.replaceState(null,'','#system/heat');return route()}
   const s=area==='site'&&sites.find(x=>x.id===key);
   const t=area==='system'&&systems.find(x=>x.id===key);
+  if(area==='film'){
+    const film=films.find(f=>f.id===key);
+    if(film){showFilm(film,false);return}
+    history.replaceState(null,'','#cinema');return route(true);
+  }
   if(s){showSite(s);return}
   if(t){systemPage(t,part);return}
   if(area==='system'){history.replaceState(null,'','#systems');return route(true)}
@@ -1058,7 +1081,7 @@ function route(jump=false){
   page(area,key);
   document.documentElement.classList.remove('direct');
   if(area==='progression'&&key)chooseStage(Number(key)-1);
-  if(['structures','overview','systems','regions','progression','about'].includes(area)){
+  if(['structures','overview','systems','regions','progression','cinema','about'].includes(area)){
     $(area).scrollIntoView({block:'start'});
   }else if(jump||area==='archive'||area==='region')window.scrollTo(0,0);
   setNav();
@@ -1067,6 +1090,7 @@ const guideData={sites,regions,regionGuides,milestones,equipment,gases};
 const chinese=chineseGuide(guideData);
 const languages=new Map([['en',text=>text],['zh-Hans',chinese],...translatedGuides(guideData)]);
 let searchIndex,partIndex;
+buildCinema();
 const paintLanguageToggle=startGuideLanguage(languages,menu);
 observePictures($('regions'));
 observePictures($('systems'));
